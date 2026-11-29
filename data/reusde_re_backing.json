@@ -4,14 +4,14 @@
   "asset_slug": "reusde-re",
   "chain": "Ethereum",
   "token_address": "0xdDC0f880ff6e4e22E4B74632fBb43Ce4DF6cCC5a",
-  "timestamp": "2026-11-28T22:59:55Z",
+  "timestamp": "2026-11-28T23:58:44Z",
   "summary": {
     "total_supply": 20478615.78962621,
     "total_supply_scope": "Ethereum token totalSupply",
     "nav_claim_value": 29731767.1,
     "total_backing": null,
     "collateral_ratio": null,
-    "premium_discount_pct": -2.3693,
+    "premium_discount_pct": -2.3663,
     "two_pct_depth": null,
     "two_pct_depth_is_floor": false
   },
@@ -31,20 +31,25 @@
     {
       "severity": "warning",
       "message": "The Curve secondary venue is a cross-currency twocrypto pool against sUSDe; dollar interpretation inherits sUSDe's USD price."
+    },
+    {
+      "severity": "warning",
+      "code": "secondary_pool_unavailable",
+      "message": "Secondary pool data unavailable; TVL and volume are unknown. Independent NAV, supply and market measurements retain their own clocks."
     }
   ],
   "peg": {
-    "as_of": "2026-11-28T23:00:02Z",
+    "as_of": "2026-11-28T23:59:05Z",
     "nav": 1.4518445685015695,
     "nav_source": "Re Protocol off-chain issuer API https://api.re.xyz/apy/get-apy data.reUSDe.currentNAV",
     "nav_basis": "Off-chain issuer-published NAV. reUSDe exposes no usable on-chain nav(), getNAV(), totalAssets(), pricePerShare(), convertToAssets(), or exchangeRate() accessor; this is weaker than an issuer-set value that can at least be read on-chain.",
-    "nav_as_of": "2026-11-28T21:58:31.756Z",
-    "nav_retrieved_at": "2026-11-28T22:59:49Z",
-    "market_price": 1.4174465971150818,
+    "nav_as_of": "2026-11-28T22:55:39.231Z",
+    "nav_retrieved_at": "2026-11-28T23:58:43Z",
+    "market_price": 1.4174890412412289,
     "market_price_source": "CoinGecko API external USD aggregate mid for re-protocol-reusde; off-chain market-data API, distinct from the off-chain issuer NAV API and not a contract read",
-    "market_price_as_of": "2026-11-28T23:00:02Z",
-    "market_price_retrieved_at": "2026-11-28T22:59:49Z",
-    "premium_discount_pct": -2.3693,
+    "market_price_as_of": "2026-11-28T23:59:05Z",
+    "market_price_retrieved_at": "2026-11-28T23:58:44Z",
+    "premium_discount_pct": -2.3663,
     "premium_discount_basis": "signed (CoinGecko external market mid - off-chain issuer API NAV) / NAV * 100; no smoothing or clamping",
     "source": "coingecko_external_mid + re_protocol_offchain_issuer_api",
     "history_ref": "reusde_re_peg_history.json",
@@ -52,8 +57,8 @@
     "history_basis_note": "Historical market prices are compared with issuer API theoretical NAV observations. No quarter-boundary NAV behavior is inferred or asserted."
   },
   "liquidity": {
-    "as_of": "2026-11-28T22:59:55Z",
-    "total_tvl": 373.65,
+    "as_of": null,
+    "total_tvl": null,
     "total_tvl_basis": "GeckoTerminal reserve_in_usd for the listed Curve twocrypto secondary venue; pool TVL is not executable depth and its USD conversion inherits sUSDe's USD price",
     "total_2pct_depth": null,
     "total_2pct_depth_is_floor": false,
@@ -62,11 +67,11 @@
     "two_pct_depth_size_responsive": null,
     "two_pct_depth_unresponsive_note": "No USD exit quote ladder is published because the venue directly prices reUSDe in sUSDe, not dollars.",
     "two_pct_depth_basis": "Not measured; cross-currency pool TVL is not treated as dollar depth.",
-    "volume_24h": 36.92,
+    "volume_24h": null,
     "volume_24h_scope": "GeckoTerminal Curve REUSDE/sUSDe pool",
-    "external_mid": 1.4174465971150818,
+    "external_mid": 1.4174890412412289,
     "external_mid_source": "CoinGecko API external aggregate mid for re-protocol-reusde",
-    "external_mid_as_of": "2026-11-28T23:00:02Z",
+    "external_mid_as_of": "2026-11-28T23:59:05Z",
     "primary_exit": {
       "venue": "Re Protocol quarterly WindowRedemption",
       "contract": "0xD2e077d945Ec77B45Fbe4622E01F4C79e4bA389A",
@@ -110,22 +115,19 @@
     "pools": [
       {
         "name": "Curve REUSDE/sUSDe",
-        "pool_type": "curve_twocrypto_cross_currency",
         "address": "0x43b98EEA5C689F0036918f590a4B55f22D853734",
-        "tvl_usd": 373.65,
-        "volume_24h_usd": 36.92,
-        "price_denominator": "sUSDe",
-        "usd_basis": "GeckoTerminal USD conversion; the pool directly prices reUSDe in sUSDe, so its dollar mark and TVL inherit sUSDe's own USD price",
-        "balance_ratio_basis": "Not published: in Curve twocrypto the token split expresses the exchange rate and is not a stableswap imbalance measure.",
-        "status": "ok",
-        "retrieved_at": "2026-11-28T22:59:55Z"
+        "status": "unavailable",
+        "tvl_usd": null,
+        "volume_24h_usd": null,
+        "last_attempt_at": "2026-11-28T23:58:44Z",
+        "error": "HTTPError"
       }
     ],
     "note": "No balance_ratio is published. For this Curve twocrypto cross-currency pair, token split is an exchange-rate expression rather than a stableswap imbalance finding.",
-    "pool_data_status": "ok"
+    "pool_data_status": "unavailable"
   },
   "backing": {
-    "as_of": "2026-11-28T23:00:11Z",
+    "as_of": "2026-11-28T23:58:59Z",
     "as_of_basis": "Ethereum block time for supply; DefiLlama Re TVL carries its own daily observation timestamp",
     "collateral_ratio": null,
     "collateral_ratio_basis": "No tranche-specific collateral ratio is established. The reserve dashboard combines reUSD and reUSDe and does not expose an attributable reUSDe denominator.",
@@ -134,29 +136,29 @@
     "nav_claim_value": 29731767.1,
     "nav_claim_value_basis": "Ethereum reUSDe totalSupply() multiplied by the off-chain issuer API NAV; this is issuer-marked claim value, not backing.",
     "ethereum_supply": 20478615.78962621,
-    "ethereum_supply_source": "reUSDe totalSupply() at Ethereum block 26516883",
+    "ethereum_supply_source": "reUSDe totalSupply() at Ethereum block 26517177",
     "protocol_reserves_passthrough": {
       "scope": "DefiLlama adapter-computed combined Re protocol TVL; not attributable to reUSDe alone",
       "source": "https://api.llama.fi/protocol/re",
       "source_quantity": "DefiLlama Re totalLiquidityUSD (TVL), not Re's former issuer reserve table",
-      "as_of": "2026-11-28T22:13:35Z",
+      "as_of": "2026-11-28T23:04:59Z",
       "basis": "Configured tokens in Re custody, redemption, and ICL addresses across four chains, plus Re's Avalanche off-chain-assets oracle recorded by the adapter as USDC.",
-      "retrieved_at": "2026-11-28T22:59:55Z",
-      "total_usd": 442962896.0,
+      "retrieved_at": "2026-11-28T23:58:44Z",
+      "total_usd": 442970740.0,
       "breakdown": [
         {
           "name": "USDC",
-          "value_usd": 250113850.76,
+          "value_usd": 250117597.94,
           "pct": 56.46
         },
         {
           "name": "SUSDE",
-          "value_usd": 192547421.15,
+          "value_usd": 192551545.29,
           "pct": 43.47
         },
         {
           "name": "USDE",
-          "value_usd": 280558.72,
+          "value_usd": 280530.71,
           "pct": 0.06
         },
         {
@@ -166,7 +168,7 @@
         },
         {
           "name": "WETH",
-          "value_usd": 483.43,
+          "value_usd": 484.25,
           "pct": 0.0
         },
         {
@@ -176,12 +178,12 @@
         },
         {
           "name": "ETH",
-          "value_usd": 19.71,
+          "value_usd": 19.77,
           "pct": 0.0
         },
         {
           "name": "AVAX",
-          "value_usd": 4.36,
+          "value_usd": 4.38,
           "pct": 0.0
         }
       ],
@@ -210,12 +212,12 @@
     },
     "issuer_reported_metrics": {
       "status": "ok",
-      "last_attempt_at": "2026-11-28T22:59:55.295047+00:00",
+      "last_attempt_at": "2026-11-28T23:58:44.859454+00:00",
       "current": {
         "schema_version": "re_issuer_metrics/1",
         "source": "https://app.re.xyz/metrics",
-        "retrieved_at": "2026-11-28T22:59:55.463470+00:00",
-        "source_sha256": "2f912a632c972222ca2ba8169d1d2bd1f485893b652e85a6a9660514b532606e",
+        "retrieved_at": "2026-11-28T23:58:44.987340+00:00",
+        "source_sha256": "e6646d1eadd97dfb8ace2b47343db8be7b26325c8e4f45d2c64289ae4566b36d",
         "scope": "issuer-reported combined Re program, multiple chains/products; attribution is issuer-assigned, not independent tranche backing",
         "daily_capital_history": [
           {
@@ -850,18 +852,18 @@
           },
           {
             "reporting_date": "2026-11-28T00:00:00.000Z",
-            "onchain_capital": "194806312.977201",
+            "onchain_capital": "194806314.159419",
             "offchain_capital": "249636172.7784905",
             "premium_receivables": "318925958.48",
-            "total_tvl": "763368444.2356915"
+            "total_tvl": "763368445.4179095"
           }
         ],
         "latest_daily_capital": {
           "reporting_date": "2026-11-28T00:00:00.000Z",
-          "onchain_capital": "194806312.977201",
+          "onchain_capital": "194806314.159419",
           "offchain_capital": "249636172.7784905",
           "premium_receivables": "318925958.48",
-          "total_tvl": "763368444.2356915"
+          "total_tvl": "763368445.4179095"
         },
         "cards": [
           {
@@ -3844,7 +3846,7 @@
               },
               {
                 "reporting_date": "2026-11-28T00:00:00.000Z",
-                "value": "194806312.977201"
+                "value": "194806314.159419"
               }
             ]
           },
@@ -4968,7 +4970,7 @@
           {
             "chain_id": 1,
             "chain_name": "Ethereum",
-            "source_as_of": "2026-11-28T22:56:03.086Z",
+            "source_as_of": "2026-11-28T23:54:15.107Z",
             "rows": [
               {
                 "tokenAddress": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497",
@@ -5066,7 +5068,7 @@
                 "byAsset": {
                   "reusd": {
                     "tokenBalance": "1821738164266140611",
-                    "custodialValueWei": "2036625068001247894",
+                    "custodialValueWei": "2036633738970635321",
                     "contractValueWei": "0"
                   },
                   "reusde": {
@@ -5076,8 +5078,8 @@
                   }
                 },
                 "tokenBalance": "1821738164266140611",
-                "valueWei": "2036625068001247894",
-                "custodialValueWei": "2036625068001247894",
+                "valueWei": "2036633738970635321",
+                "custodialValueWei": "2036633738970635321",
                 "contractValueWei": "0"
               },
               {
@@ -5088,7 +5090,7 @@
                 "byAsset": {
                   "reusd": {
                     "tokenBalance": "1353440228141697308010579",
-                    "custodialValueWei": "1462134597539445067041324",
+                    "custodialValueWei": "1462367623404457615296976",
                     "contractValueWei": "0"
                   },
                   "reusde": {
@@ -5098,8 +5100,8 @@
                   }
                 },
                 "tokenBalance": "1353440228141697308010579",
-                "valueWei": "1462134597539445067041324",
-                "custodialValueWei": "1462134597539445067041324",
+                "valueWei": "1462367623404457615296976",
+                "custodialValueWei": "1462367623404457615296976",
                 "contractValueWei": "0"
               }
             ],
@@ -5108,14 +5110,14 @@
           {
             "chain_id": 8453,
             "chain_name": "Base",
-            "source_as_of": "2026-11-28T22:56:02.656Z",
+            "source_as_of": "2026-11-28T23:54:15.102Z",
             "rows": [],
             "rows_status": "source_reported_empty"
           },
           {
             "chain_id": 42161,
             "chain_name": "Arbitrum",
-            "source_as_of": "2026-11-28T22:56:02.758Z",
+            "source_as_of": "2026-11-28T23:54:15.102Z",
             "rows": [
               {
                 "tokenAddress": "0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2",
@@ -5148,7 +5150,7 @@
                   "reusd": {
                     "tokenBalance": "250000000",
                     "custodialValueWei": "0",
-                    "contractValueWei": "249975620000000000000"
+                    "contractValueWei": "249965000000000000000"
                   },
                   "reusde": {
                     "tokenBalance": "0",
@@ -5157,9 +5159,9 @@
                   }
                 },
                 "tokenBalance": "250000000",
-                "valueWei": "249975620000000000000",
+                "valueWei": "249965000000000000000",
                 "custodialValueWei": "0",
-                "contractValueWei": "249975620000000000000"
+                "contractValueWei": "249965000000000000000"
               }
             ],
             "rows_status": "issuer_reported"
@@ -5167,7 +5169,7 @@
           {
             "chain_id": 43114,
             "chain_name": "Avalanche",
-            "source_as_of": "2026-11-28T22:56:03.081Z",
+            "source_as_of": "2026-11-28T23:54:15.103Z",
             "rows": [
               {
                 "tokenAddress": "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7",
@@ -5178,7 +5180,7 @@
                   "reusd": {
                     "tokenBalance": "4874008000",
                     "custodialValueWei": "0",
-                    "contractValueWei": "4869036511840000000000"
+                    "contractValueWei": "4870020622795280000000"
                   },
                   "reusde": {
                     "tokenBalance": "0",
@@ -5187,9 +5189,9 @@
                   }
                 },
                 "tokenBalance": "4874008000",
-                "valueWei": "4869036511840000000000",
+                "valueWei": "4870020622795280000000",
                 "custodialValueWei": "0",
-                "contractValueWei": "4869036511840000000000"
+                "contractValueWei": "4870020622795280000000"
               }
             ],
             "rows_status": "issuer_reported"
@@ -5218,10 +5220,10 @@
                   "label": "reUSDe Redemption Custodian"
                 }
               ],
-              "totalReserveValueWei": "115166425343510523232307702",
+              "totalReserveValueWei": "115167038929888133040735157",
               "valueWeiByAsset": {
-                "reusd": "115160927612621159792047900",
-                "reusde": "5497730889363440259802"
+                "reusd": "115161541169707830236712715",
+                "reusde": "5497760180302804022442"
               }
             },
             {
@@ -5295,7 +5297,7 @@
     }
   },
   "dependencies": {
-    "as_of": "2026-11-28T22:59:55Z",
+    "as_of": "2026-11-28T23:58:44Z",
     "upstream": [
       {
         "name": "Re Protocol off-chain NAV API",
