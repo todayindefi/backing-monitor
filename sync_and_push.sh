@@ -387,6 +387,9 @@ if [ -f tools/enrich_usds_feeds.py ]; then
     PYTHONPYCACHEPREFIX=/tmp/backing-monitor-pycache python3 tools/enrich_usds_feeds.py
 fi
 
+# Preserve separately qualified native diagnostic windows after normal copies.
+python3 tools/project_native_window.py
+
 # Spark's BlockAnalitica `backed` basis omits its direct sUSDS treasury balance,
 # so comparing it alone with allocator debt creates a false shortfall.  Add the
 # independent balanceOf read after enrichment has established the two explicit
