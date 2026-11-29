@@ -20,19 +20,27 @@ const CommonRenderer = {
         var end = d.end && d.end.source || {};
         var start = d.start && d.start.source || {};
         var age = ((now || Date.now()) - Date.parse(end.block_time)) / 1000;
-        var valid = d.status === 'qualified_sparse_endpoint_24h' &&
+        var valid = typeof d.units === 'string' && d.units.length > 0 &&
+            Number.isFinite(Date.parse(start.block_time)) &&
+            Number.isFinite(d.elapsed_seconds) && d.elapsed_seconds > 0 &&
+            Number.isInteger(d.samples) && d.samples > 0 &&
+            Number.isFinite(d.max_source_gap_seconds) && d.max_source_gap_seconds >= 0 &&
+            d.status === 'qualified_sparse_endpoint_24h' &&
             Number.isFinite(age) && age >= 0 && age <= 3600 &&
             d.continuous_coverage === false && d.apr_decimal != null &&
             String(d.apr_decimal).trim() !== '' && Number.isFinite(Number(d.apr_decimal));
+        var hours = Number.isFinite(d.elapsed_seconds) && d.elapsed_seconds > 0 ? (d.elapsed_seconds / 3600).toFixed(2) : 'Unknown';
+        var gap = Number.isFinite(d.max_source_gap_seconds) && d.max_source_gap_seconds >= 0 ? (d.max_source_gap_seconds / 3600).toFixed(2) : 'Unknown';
+        var samples = Number.isInteger(d.samples) && d.samples > 0 ? d.samples : 'Unknown';
         var value = valid ? (Number(d.apr_decimal) * 100).toFixed(2) + '%' : 'Unavailable';
         return '<aside class="panel native-window-diagnostic" aria-label="Native accounting return diagnostic">' +
             '<h3>Native accounting return diagnostic</h3><p>' + e(value) + '</p>' +
-            '<p>' + e((d.elapsed_seconds / 3600).toFixed(2)) + ' hours · ' +
-            e(d.samples) + ' samples · largest gap ' +
-            e((d.max_source_gap_seconds / 3600).toFixed(2)) + ' hours</p>' +
+            '<p>' + e(hours) + ' hours · ' +
+            e(samples) + ' samples · largest gap ' +
+            e(gap) + ' hours</p>' +
             '<p>Sparse endpoint coverage; continuous coverage is unavailable.</p>' +
             '<p>' + e(data.native_24h_warning || 'Diagnostic only; cash return remains unverified.') + '</p>' +
-            '<p>Units ' + e(d.units) + ' · start ' + e(start.block_time || 'Unknown') +
+            '<p>Units ' + e(d.units || 'Unknown') + ' · start ' + e(start.block_time || 'Unknown') +
             ' · end ' + e(end.block_time || 'Unknown') + '</p>' +
             '<p>' + (valid ? 'Annualized native accounting change over the stated window.' :
                 'Source window is stale or unqualified.') + '</p></aside>';
