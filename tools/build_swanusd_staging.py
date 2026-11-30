@@ -27,6 +27,7 @@ def load_native(root=SOURCE):
 
 
 def validate(n):
+    if n.get('schema')!='swan-financial-derived/2':raise ValueError('Unsupported native schema')
     sub=n['subject']
     if sub['chain_id']!=1 or sub['coin'].lower()!=COIN or sub['lender'].lower()!=LENDER:raise ValueError('Wrong Coin chain/deployment')
     f=n['supply_reconciliation']
@@ -46,7 +47,7 @@ def native_point(n):
     return {'observed_at':n['observed_at'],'block_number':n['source_block']['number'],
         'supply_swanusd':f['supply_swanusd'],'paid_debt_swanusd':f['paid_debt_swanusd'],'free_debt_swanusd':f['free_debt_swanusd'],
         'psm_usds':f['accounted_psm_usds'],'psm_nominal_supply_pct':str(ratio),
-        'psm_receipt_conversion_usds':p['usds_accounting_conversion'],'idle_psm_usds':p['idle_usds'],
+        'psm_receipt_conversion_usds':p['usds_accounting_conversion'],'psm_max_withdraw_lender_usds':p['usds_max_withdraw_lender'],'psm_max_redeem_lender_shares':p['susds_max_redeem_lender'],'local_reserve_claims_swanusd':f['accrued_local_reserves_swanusd'],'global_reserve_claims_swanusd':f['accrued_global_reserves_swanusd'],'idle_psm_usds':p['idle_usds'],
         'susds_shares':p['susds_shares'],'unaccrued_psm_gain_usds':p['unaccrued_vault_gain_usds'],
         'wsteth_units':c['wsteth_units'],'oracle_marked_collateral_usd':c['oracle_marked_usd'],
         'oracle_price_usd_per_wsteth':c['price_usd_per_wsteth'],
