@@ -25,6 +25,10 @@ def check(receipt, requirements=None):
             for k in ['applicability_evidence','alternative']:
                 if not r.get(k):errors.append(name+': non-applicability missing '+k)
         elif state!='implemented':errors.append(name+': invalid state')
+    if not receipt.get('data_url') or not receipt.get('data_assertions'):
+        errors.append('Missing selected-data/DOM assertions')
+    for a in receipt.get('data_assertions',[]):
+        if not a.get('selector') or not a.get('path'):errors.append('Invalid selected-data/DOM assertion')
     qa=receipt.get('browser_qa',{})
     checked=set(qa.get('checked_capabilities',[]))
     if not qa.get('passed') or set(required)-checked:errors.append('Browser QA did not check every required content capability')

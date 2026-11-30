@@ -8,14 +8,26 @@
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#tiles",
-      "reason": "Six useful and correctly labelled summary tiles present with exact scope and independent source dates."
+      "reason": "Six useful and correctly labelled summary tiles present with exact scope and independent source dates.",
+      "expected_text": [
+        "STABILITY",
+        "BACKING",
+        "LIQUIDITY & EXIT",
+        "DEPENDENCIES",
+        "CONTRACT & ADMIN",
+        "ISSUER"
+      ]
     },
     "stability_reference": {
       "state": "implemented",
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#peg",
-      "reason": "Correct par or NAV reference and market applicability present with exact scope and independent source dates."
+      "reason": "Correct par or NAV reference and market applicability present with exact scope and independent source dates.",
+      "expected_text": [
+        "Accounting reference",
+        "Market / NAV discount"
+      ]
     },
     "stability_history": {
       "state": "gap",
@@ -32,14 +44,25 @@
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#backing",
-      "reason": "Assets, liabilities/claims, supply, units and composition/perimeter present with exact scope and independent source dates."
+      "reason": "Assets, liabilities/claims, supply, units and composition/perimeter present with exact scope and independent source dates.",
+      "expected_text": [
+        "Book assets",
+        "Share supply",
+        "Held underlying Coin",
+        "Pending net interest"
+      ]
     },
     "backing_coverage": {
       "state": "implemented",
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#backing-ratios",
-      "reason": "Meaningful defined coverage ratio or source-qualified perimeter limitation present with exact scope and independent source dates."
+      "reason": "Meaningful defined coverage ratio or source-qualified perimeter limitation present with exact scope and independent source dates.",
+      "expected_text": [
+        "PSM / Coin supply",
+        "Borrower collateral / debt",
+        "Direct PSM USDS"
+      ]
     },
     "backing_history": {
       "state": "implemented",
@@ -57,7 +80,14 @@
       "reason": "Dated underlying Coin ladder is displayed. Exact-share discovery returned no indexed pool in the scoped source, all three direct router quotes unavailable, executable depth unknown.",
       "next_action": "DexTracker needs supported exact-share routing/venue coverage; bounded configured source attempts are terminal, no retries.",
       "completion_criterion": "Qualified sized exact route with same-scope clocks and costs, or reviewed redemption-only applicability.",
-      "expected_rows_min": 6
+      "expected_rows_min": 6,
+      "expected_text": [
+        "Underlying swanUSD",
+        "Indicative gross output",
+        "100,000",
+        "1,000,000",
+        "Direct sSwanUSD secondary route checks"
+      ]
     },
     "primary_exit": {
       "state": "gap",
@@ -66,7 +96,13 @@
       "selector": "#liquidity",
       "reason": "All settlement legs and necessary accounting cases are visible, but funded composed share-to-USDC execution is not verified.",
       "next_action": "A separately authorized eligible route test would need exact owner/request and downstream funding prerequisites.",
-      "completion_criterion": "Supported public funded route measurements or explicit completed evidence of executable limitations."
+      "completion_criterion": "Supported public funded route measurements or explicit completed evidence of executable limitations.",
+      "expected_text": [
+        "sSwanUSD to swanUSD",
+        "swanUSD to USDS",
+        "USDS to USDC",
+        "Necessary exit ladder"
+      ]
     },
     "dependency_links": {
       "state": "gap",
@@ -76,28 +112,49 @@
       "reason": "Approved USDS/sUSDS/wstETH dashboards linked. Exact underlying swanUSD internal report/dashboard is not yet hosted; primary sources are shown instead.",
       "next_action": "RiskAnalyst/TIDR should close the existing Swan asset report/dashboard handoff before an internal link is added.",
       "completion_criterion": "Exact approved hosted underlying asset dashboard/report URL checked.",
-      "expected_links_min": 5
+      "expected_links_min": 5,
+      "expected_link_hrefs": [
+        "https://tidresearch.com/dashboards/?asset=usds",
+        "https://tidresearch.com/dashboards/?asset=susds",
+        "https://tidresearch.com/dashboards/?asset=wsteth"
+      ]
     },
     "contract_authority": {
       "state": "implemented",
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#contract",
-      "reason": "Exact dated selected authority/control scope and material gaps present with exact scope and independent source dates."
+      "reason": "Exact dated selected authority/control scope and material gaps present with exact scope and independent source dates.",
+      "expected_text": [
+        "Local authority",
+        "Upstream authority"
+      ]
     },
     "contract_assurance": {
       "state": "implemented",
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#contract",
-      "reason": "Tests, bounties, specifications and audit coverage present with exact scope and independent source dates."
+      "reason": "Tests, bounties, specifications and audit coverage present with exact scope and independent source dates.",
+      "expected_text": [
+        "Tests",
+        "Bounties",
+        "Specifications",
+        "Audit coverage"
+      ]
     },
     "issuer_summary": {
       "state": "implemented",
       "owner": "BackingMonitor consuming exact owner exports",
       "source": "https://staging.tidresearch.com/dashboards/?asset=sswanusd",
       "selector": "#issuer-summary",
-      "reason": "Concise default-visible operator/obligor/rights/recourse summary present with exact scope and independent source dates."
+      "reason": "Concise default-visible operator/obligor/rights/recourse summary present with exact scope and independent source dates.",
+      "expected_text": [
+        "SwanDAO",
+        "Inverse",
+        "on-chain swanUSD entitlement",
+        "cash guarantor"
+      ]
     },
     "issuer_sources": {
       "state": "implemented",
@@ -168,5 +225,28 @@
       }
     ]
   },
-  "browser_receipt": "Content-specific served QA is recorded separately at delivery. This declaration alone is not browser proof."
+  "browser_receipt": "Content-specific served QA is recorded separately at delivery. This declaration alone is not browser proof.",
+  "data_url": "data/dashboard.json",
+  "data_assertions": [
+    {
+      "selector": "#backing",
+      "path": "financial.assets_swanusd",
+      "format": "number"
+    },
+    {
+      "selector": "#peg",
+      "path": "financial.nav_swanusd_per_share",
+      "format": "number",
+      "decimals": 9
+    },
+    {
+      "selector": "#secondary-depth",
+      "path": "secondary.coin_quotes.1.gross_usdc",
+      "format": "number"
+    },
+    {
+      "selector": "#issuer-summary",
+      "path": "assessment.issuer.summary"
+    }
+  ]
 }
