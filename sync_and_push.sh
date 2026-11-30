@@ -471,8 +471,15 @@ if [ -f tools/build_sswanusd_staging.py ]; then
     fi
 fi
 
+# Swan Coin staging consumes the already approved8h owner exports only.
+if [ -f tools/build_swanusd_staging.py ]; then
+    if ! PYTHONDONTWRITEBYTECODE=1 python3 tools/build_swanusd_staging.py; then
+        echo "$(date): ERROR Swan Coin staging intake failed; retaining last good" >&2
+    fi
+fi
+
 # Commit and push if changed
-git add data/ previews/sswanusd/data/dashboard.json
+git add data/ previews/sswanusd/data/dashboard.json previews/swanusd/data/
 if ! git diff --cached --quiet; then
     git commit -m "Update backing $(date +'%Y-%m-%d %H:%M')"
     if git push; then
