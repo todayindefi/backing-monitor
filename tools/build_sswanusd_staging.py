@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sanitized staging projection from the existing exact VT export. No network calls."""
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -38,6 +39,47 @@ def project_record(record):
         'held_swanusd':held,'pending_interest_swanusd':pending,'nav_swanusd_per_share':quantity(a['native_nav_per_share'])}.items()}
 
 
+def parent_context():
+    root = Path('/home/danger/PegTracker/data/dashboard_pending/swanusd')
+    current = json.loads((root/'current.json').read_text())
+    path = (root/current['artifact']).resolve()
+    if not path.is_relative_to(root.resolve()):
+        raise ValueError('Parent artifact escapes normal export')
+    raw=path.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=current['artifact_sha256']:
+        raise ValueError('Parent artifact hash mismatch')
+    n=json.loads(raw)
+    if n!=current['financial'] or n['subject']['chain_id']!=1 or n['subject']['coin'].lower()!='0x9bf2b2f57a2968a0e81546ed50cbbbb7c9d6e05e':
+        raise ValueError('Parent generation/identity mismatch')
+    f,p,c=n['supply_reconciliation'],n['psm'],n['collateral']
+    debt=Decimal(f['free_debt_swanusd'])+Decimal(f['paid_debt_swanusd'])
+    return {'owner':'PegTracker','observed_at':n['observed_at'],'block_number':n['source_block']['number'],
+        'supply_swanusd':f['supply_swanusd'],'paid_debt_swanusd':f['paid_debt_swanusd'],'free_debt_swanusd':f['free_debt_swanusd'],
+        'psm_usds':f['accounted_psm_usds'],'psm_usds_conversion':p['usds_accounting_conversion'],'psm_direct_usds':p['idle_usds'],
+        'psm_nominal_supply_coverage_pct':str(Decimal(f['accounted_psm_usds'])/Decimal(f['supply_swanusd'])*100),
+        'borrower_collateral_usd_mark':c['oracle_marked_usd'],'wsteth_units':c['wsteth_units'],
+        'borrower_collateral_nominal_debt_coverage_pct':str(Decimal(c['oracle_marked_usd'])/debt*100) if debt else None,
+        'collateral_price_usd_per_wsteth':c['price_usd_per_wsteth'],
+        'collateral_price_as_of':datetime.fromtimestamp(c['feed_updated_at_epoch'],timezone.utc).isoformat(),
+        'basis':'PSM USDS / minted Coin supply and configured oracle collateral mark / stored borrower debt, at nominal 1USD units. Different perimeters. Neither is wrapper/global USD coverage, independently realizable backing or a borrower health factor.'}
+
+
+def secondary_context():
+    path=Path('/home/danger/DexTracker/data/dashboard_pending/sswanusd/secondary_depth.json')
+    d=json.loads(path.read_text());ref=d['selection_source'];raw=Path(ref['path']).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=ref['sha256'] or json.loads(raw)!={k:v for k,v in d.items() if k!='selection_source'}:
+        raise ValueError('Depth export hash/content mismatch')
+    if d['subject']['chain_id']!=1 or d['subject']['vault']!=VAULT_ID.split(':')[-1]:
+        raise ValueError('Wrong depth subject')
+    share=d['exact_share_secondary'];coin=d['underlying_coin_secondary']
+    return {'owner':'DexTracker','share_discovery':{k:share['discovery'][k] for k in ['status','indexed_pool_count','queried_at','scope','basis']},
+        'share_quotes':[ {k:r[k] for k in ['usd_par_size','input_shares','receipt_at','status','gross_usdc','net_usdc']} for r in share['size_qualified_quotes']],
+        'share_depth_usd':share['executable_depth_usd'],
+        'coin_quotes':[ {k:r[k] for k in ['size_swanusd','gross_usdc','signed_cost_vs_par_bps','gas_usd_estimate','net_usdc','receipt_at','provider_at','reported_hop_blocks']} for r in coin['rungs']],
+        'coin_scope':'Exact underlying swanUSD to USDC, excludes wrapper redemption. Signed output difference from par includes route costs, not pure price impact. Mixed hop block clocks and provider time 25-26 seconds after receipt retained. Indicative, not executed; gas separate and net output unknown.',
+        'refresh':'Dated one-off discovery/quote evidence; native eight-hour refresh does not renew quote clocks.'}
+
+
 def build(target, now=None, pointer=POINTER, assessment=None):
     sys.dont_write_bytecode = True
     sys.path.insert(0, '/home/danger/VaultTracker/src')
@@ -64,7 +106,8 @@ def build(target, now=None, pointer=POINTER, assessment=None):
             'status':view['status'],'generation':view['generation_id'],**amounts,'custody_residual_swanusd':'0',
             'independent_recoverable_backing_usd':None,'market_price_usd':None,'secondary_depth_usd':None,
             'executable_cash_usdc':None,'max_withdraw_swanusd':None,'trailing_native_apr':None,'swan_incentives':None},
-        'history':history[-180:], 'refresh':{'interval_seconds':28800,'freshness_seconds':32400,
+        'history':history[-180:], 'parent':parent_context(), 'secondary':secondary_context(),
+        'coverage_status':'staging_partial', 'refresh':{'interval_seconds':28800,'freshness_seconds':32400,
             'source':'Existing shared eight-hour due-gated financial collection',
             'normalization':'Existing hourly VaultTracker local importer',
             'delivery':'Existing hourly Backing Monitor publisher; browser checks every five minutes',

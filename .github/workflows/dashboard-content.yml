@@ -1,0 +1,43 @@
+name: Dashboard content readiness
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'previews/**'
+      - 'vaults/**'
+      - 'data/assets.json'
+      - 'config/dashboard_content*'
+      - 'tools/check_dashboard_content.py'
+      - 'tools/check_dashboard_release.py'
+      - 'specs/reviews/**/content-receipt.json'
+  pull_request:
+    paths:
+      - 'previews/**'
+      - 'vaults/**'
+      - 'data/assets.json'
+      - 'config/dashboard_content*'
+      - 'tools/check_dashboard*'
+      - 'specs/reviews/**/content-receipt.json'
+permissions:
+  contents: read
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check capability gate regressions
+        run: python3 -m unittest discover -s tests -p test_dashboard_content.py -v
+      - name: Verify new and managed dashboard content
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            python3 tools/check_dashboard_release.py --base "$BASE_SHA"
+          else
+            python3 tools/check_dashboard_release.py
+          fi
