@@ -463,8 +463,16 @@ if ! PYTHONDONTWRITEBYTECODE=1 python3 frxusd_defillama_evidence.py >/tmp/frxusd
     echo "$(date): ERROR frxUSD shared evidence degraded; see /tmp/frxusd-shared-evidence.log" >&2
 fi
 
+# sSwanUSD staging consumes the existing VT generation, with original clocks.
+# Pure local projection; stale/hash failure leaves the last-good payload intact.
+if [ -f tools/build_sswanusd_staging.py ]; then
+    if ! PYTHONDONTWRITEBYTECODE=1 python3 tools/build_sswanusd_staging.py; then
+        echo "$(date): ERROR sSwanUSD staging projection failed; retaining last-good" >&2
+    fi
+fi
+
 # Commit and push if changed
-git add data/
+git add data/ previews/sswanusd/data/dashboard.json
 if ! git diff --cached --quiet; then
     git commit -m "Update backing $(date +'%Y-%m-%d %H:%M')"
     if git push; then
