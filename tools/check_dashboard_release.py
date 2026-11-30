@@ -21,6 +21,13 @@ def run(base=None):
         errors.extend(slug+': '+e for e in result['errors'])
         hashes=receipt.get('frontend_artifacts',{})
         if not hashes:errors.append(slug+': no reviewed frontend hashes')
+        bound=receipt.get('cache_bound_assets')
+        if bound:
+            doc=(ROOT/bound['document']).read_text()
+            for name in bound['assets']:
+                asset=ROOT/name;token=hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+                if asset.name+'?v='+token not in doc:errors.append(slug+': stale content-bound asset URL: '+name)
+
         for name,digest in hashes.items():
             p=(ROOT/name).resolve()
             if not p.is_relative_to(ROOT) or not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
