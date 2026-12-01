@@ -3,14 +3,14 @@
   "asset": "reUSD (Re Protocol)",
   "asset_slug": "reusd-re",
   "chain": "Ethereum primary; also Arbitrum, Base, Avalanche",
-  "timestamp": "2026-12-01T01:01:04Z",
+  "timestamp": "2026-12-01T02:00:41Z",
   "summary": {
     "total_supply": 281347090.6391291,
     "total_supply_scope": "Ethereum only",
     "nav_claim_value": 314271717.93,
     "total_backing": null,
     "collateral_ratio": null,
-    "premium_discount_pct": -0.096,
+    "premium_discount_pct": -0.1182,
     "two_pct_depth": 5000000.0,
     "two_pct_depth_is_floor": false
   },
@@ -25,20 +25,20 @@
     },
     {
       "severity": "warning",
-      "message": "Ethereum primary redemption pays sUSDe, not USDC; a clean-dollar exit requires an additional Ethena cooldown or DEX swap."
+      "message": "Ethereum primary redemption pays sUSDe, not USDC; onward sUSDe→USDe/cash is a separate leg with eligibility, funding, timing and fees not established by this primary capture."
     }
   ],
   "peg": {
-    "as_of": "2026-12-01T00:59:59Z",
+    "as_of": "2026-12-01T02:00:17Z",
     "nav": 1.1170249431673105,
-    "nav_source": "ethereum:getSharePrice() on SharePriceCalculator 0xd1D104a7515989ac82F1AFDa15a23650411b05B8 at block 26531841",
+    "nav_source": "ethereum:getSharePrice() on SharePriceCalculator 0xd1D104a7515989ac82F1AFDa15a23650411b05B8 at block 26532140",
     "nav_basis": "admin-written on SharePriceCalculator; on-chain read of an issuer-set value delivered through the NAV oracle write path, not a vault conversion",
-    "nav_as_of": "2026-12-01T01:00:23Z",
-    "nav_block_number": 26531841,
-    "market_price": 1.1159522867083749,
+    "nav_as_of": "2026-12-01T02:00:35Z",
+    "nav_block_number": 26532140,
+    "market_price": 1.115704780411004,
     "market_price_source": "CoinGecko API external aggregate mid for re-protocol-reusd; off-chain market-data API, not an on-chain read and not the issuer API",
-    "market_price_as_of": "2026-12-01T00:59:59Z",
-    "premium_discount_pct": -0.096,
+    "market_price_as_of": "2026-12-01T02:00:17Z",
+    "premium_discount_pct": -0.1182,
     "premium_discount_basis": "signed (external market mid - on-chain issuer-set NAV) / NAV * 100",
     "source": "coingecko_external_mid + onchain_share_price_calculator",
     "history_ref": "reusd_re_peg_history.json",
@@ -46,9 +46,9 @@
     "history_basis_note": "The current theoretical-price endpoint is the on-chain SharePriceCalculator NAV used by this tile. Earlier exported observations retain Re Protocol API NAV values because no historical on-chain SharePriceCalculator reads were available for restatement; consumers must not treat the legacy portion as independently on-chain verified."
   },
   "liquidity": {
-    "as_of": "2026-12-01T01:01:04Z",
-    "total_tvl": 27451560.85,
-    "total_tvl_basis": "GeckoTerminal pool reserves collected 2026-12-01T01:01:04Z for the four active reported Ethereum venues plus the zero-volume sUSG/reUSD pool; pool TVL is not executable depth",
+    "as_of": "2026-12-01T02:00:41Z",
+    "total_tvl": 27403836.05,
+    "total_tvl_basis": "GeckoTerminal pool reserves collected 2026-12-01T02:00:41Z for the four active reported Ethereum venues plus the zero-volume sUSG/reUSD pool; pool TVL is not executable depth",
     "total_2pct_depth": 5000000.0,
     "total_2pct_depth_is_floor": false,
     "two_pct_depth_status": "bracketed",
@@ -58,127 +58,271 @@
     ],
     "two_pct_depth_size_responsive": true,
     "two_pct_depth_unresponsive_note": null,
-    "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $5,000,000 (clears) and $10,000,000 (456bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
-    "volume_24h": 8548495.95,
+    "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $5,000,000 (clears) and $10,000,000 (458bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
+    "volume_24h": 8513448.96,
     "volume_24h_scope": "GeckoTerminal Ethereum pools listed in pools[]",
-    "external_mid": 1.1159522867083749,
+    "external_mid": 1.115704780411004,
     "external_mid_source": "CoinGecko API external aggregate mid for re-protocol-reusd",
-    "external_mid_as_of": "2026-12-01T00:59:59Z",
+    "external_mid_as_of": "2026-12-01T02:00:17Z",
     "exit_mark": {
       "source": "kyberswap",
       "chain": "ethereum",
       "sell_into": "USDC",
-      "quoted_at": "2026-12-01T01:01:04Z",
-      "fair_value": 1.1160291032840306,
+      "quoted_at": "2026-12-01T02:00:41Z",
+      "fair_value": 1.1160469704142704,
       "fair_value_basis": "external CoinGecko market mark captured by peg tracker",
       "quotes": {
         "1000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:53Z",
-          "received_at": "2026-12-01T01:00:54Z",
-          "output_usd": 1000.07,
+          "requested_at": "2026-12-01T02:00:30Z",
+          "received_at": "2026-12-01T02:00:31Z",
+          "output_usd": 1000.31,
           "slippage_bps": 0.0,
-          "fill_ratio": 1.000069
+          "fill_ratio": 1.000307
         },
         "10000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:54Z",
-          "received_at": "2026-12-01T01:00:55Z",
-          "output_usd": 9999.8,
-          "slippage_bps": -0.9,
-          "fill_ratio": 0.99998
+          "requested_at": "2026-12-01T02:00:31Z",
+          "received_at": "2026-12-01T02:00:32Z",
+          "output_usd": 10002.48,
+          "slippage_bps": -0.6,
+          "fill_ratio": 1.000248
         },
         "50000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:55Z",
-          "received_at": "2026-12-01T01:00:55Z",
-          "output_usd": 49994.77,
-          "slippage_bps": -1.7,
-          "fill_ratio": 0.999895
+          "requested_at": "2026-12-01T02:00:32Z",
+          "received_at": "2026-12-01T02:00:33Z",
+          "output_usd": 50008.53,
+          "slippage_bps": -1.4,
+          "fill_ratio": 1.000171
         },
         "100000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:56Z",
-          "received_at": "2026-12-01T01:00:57Z",
-          "output_usd": 99982.79,
-          "slippage_bps": -2.4,
-          "fill_ratio": 0.999828
+          "requested_at": "2026-12-01T02:00:33Z",
+          "received_at": "2026-12-01T02:00:34Z",
+          "output_usd": 100011.63,
+          "slippage_bps": -1.9,
+          "fill_ratio": 1.000116
         },
         "500000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:57Z",
-          "received_at": "2026-12-01T01:00:58Z",
-          "output_usd": 499867.88,
-          "slippage_bps": -3.3,
-          "fill_ratio": 0.999736
+          "requested_at": "2026-12-01T02:00:34Z",
+          "received_at": "2026-12-01T02:00:35Z",
+          "output_usd": 500014.9,
+          "slippage_bps": -2.8,
+          "fill_ratio": 1.00003
         },
         "1000000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:58Z",
-          "received_at": "2026-12-01T01:00:59Z",
-          "output_usd": 999670.66,
-          "slippage_bps": -4.0,
-          "fill_ratio": 0.999671
+          "requested_at": "2026-12-01T02:00:35Z",
+          "received_at": "2026-12-01T02:00:36Z",
+          "output_usd": 999965.41,
+          "slippage_bps": -3.4,
+          "fill_ratio": 0.999965
         },
         "2000000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:00:59Z",
-          "received_at": "2026-12-01T01:01:00Z",
-          "output_usd": 1999112.42,
-          "slippage_bps": -5.1,
-          "fill_ratio": 0.999556
+          "requested_at": "2026-12-01T02:00:36Z",
+          "received_at": "2026-12-01T02:00:37Z",
+          "output_usd": 1999702.15,
+          "slippage_bps": -4.6,
+          "fill_ratio": 0.999851
         },
         "5000000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:01:00Z",
-          "received_at": "2026-12-01T01:01:01Z",
-          "output_usd": 4996109.82,
-          "slippage_bps": -8.5,
-          "fill_ratio": 0.999222
+          "requested_at": "2026-12-01T02:00:37Z",
+          "received_at": "2026-12-01T02:00:38Z",
+          "output_usd": 4997542.61,
+          "slippage_bps": -8.0,
+          "fill_ratio": 0.999509
         },
         "10000000": {
           "status": "quoted",
-          "requested_at": "2026-12-01T01:01:01Z",
-          "received_at": "2026-12-01T01:01:02Z",
-          "output_usd": 9544316.87,
-          "slippage_bps": -456.3,
-          "fill_ratio": 0.954432
+          "requested_at": "2026-12-01T02:00:38Z",
+          "received_at": "2026-12-01T02:00:39Z",
+          "output_usd": 9544494.56,
+          "slippage_bps": -458.4,
+          "fill_ratio": 0.954449
         }
       },
       "slippage_bps_basis": "PRICE IMPACT against this venue's own smallest quoted rung, which EXCLUDES that rung's own spread — it is not the holder's all-in cost. The all-in figure is fill_ratio (output_usd / size). Impact is measured this way deliberately, so peg discount and source lag do not leak into it.",
-      "last_attempt_at": "2026-12-01T01:01:04Z",
+      "last_attempt_at": "2026-12-01T02:00:41Z",
       "status": "ok"
     },
     "primary_exit": {
-      "venue": "Re Protocol redemption",
-      "at_nav": true,
-      "gated": true,
-      "eligibility": "Non-U.S. persons who pass protocol KYC/KYB only; U.S. persons cannot use primary redemption",
+      "at_nav": false,
+      "contract": "0xa31deebb3680a3007120e74bcbdf4df36f042a40",
+      "eligibility": "Source redeemFor requires approved KYC user and restricted operator; no holder/account/allowance/caller evaluation performed.",
       "ethereum_payout_asset": "sUSDe",
-      "avalanche_payout_asset": "USDC",
-      "capacity": "Tiered: instant buffer subject to capacity and daily/per-wallet limits; quarterly queue after buffer exhaustion",
-      "note": "For U.S. holders the only exit is secondary. On Ethereum, even an eligible primary redeemer receives sUSDe rather than clean dollars."
+      "evidence_sha256": "9091f669c587ec30d444174ca3187af2d89512021312f1ebbb60e0f811a57fe1",
+      "fee_bps": 6,
+      "funding": {
+        "interpretation": "Only unreserved vault funds are observed immediate vault funding. Aggregate capacity includes custodial balances; limits are not guaranteed funded or owner-specific exit capacity.",
+        "remaining_daily_limit_raw": "26079052917431880706371490",
+        "reported_aggregate_vault_plus_custodial_capacity_raw": "86536898963666366867217918",
+        "unit": "sUSDe raw1e18",
+        "vault_actual_balance_raw": "16627297631269214455708282",
+        "vault_reserved_raw": "0",
+        "vault_unreserved_raw": "16627297631269214455708282"
+      },
+      "gated": true,
+      "gross_price_basis": "Pinned current redemption router protocol prices;6bp fee deducted, no guaranteed cash quote.",
+      "historical_eligibility_note": "Prior normal feed described non-U.S. KYC/KYB restrictions; documentary eligibility is separately owned/dated, not reverified by this getter capture.",
+      "historical_transfer_sample": {
+        "block_number": 26525005,
+        "block_time": "2026-11-30T02:09:35+00:00",
+        "net_payout_transfer_matched": true,
+        "qualification": "One successful historical canonical token transfer+burn sample, not whole-route or future capacity, holder eligibility guarantee or onward USDcash.",
+        "share_burn_matched": true,
+        "transaction_hash": "0x248428e295b4b8721a57b329bae018c631cbdf5a36593dd5c1a05172235b3d2a"
+      },
+      "limits": {
+        "daily_gross_spending_payout_raw": "12838302295769777852080",
+        "daily_limit_bps": "2000",
+        "high_watermark_basis": "Source _calculateCapacityWad uses protocol reserve value in USD WAD; not immediately available vault cash.",
+        "high_watermark_usd_raw_wad": "164512427107995915165981594",
+        "maximum_redemption_usd_raw_wad": "1000000000000000000000000",
+        "minimum_redemption_usd_raw_wad": "10000000000000000",
+        "payout_units": "sUSDe raw1e18",
+        "per_user_remaining_capacity": null,
+        "remaining_daily_payout_raw": "26079052917431880706371490",
+        "usd_units": "USD raw1e18",
+        "user_limit_bps": "1000"
+      },
+      "onward_cash_status": "sUSDe payout is not USD/USDC cash; onward conversion/eligibility/funding/timing not evaluated.",
+      "paused_at_observation": false,
+      "payout_decimals": 18,
+      "payout_token_address": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "preview_funding_warning": "Source preview checks KYC/range/global/user limits, not vault.availableBalance; positive preview does not prove funded/executable payout.",
+      "queue_status": "Not verified; prior quarterly-window prose is historical, not current observed queue state.",
+      "router": "0xfe76cf5ed606593fb7764f33627b8d7e0f9fab66",
+      "share_decimals": 18,
+      "source_block": 26532036,
+      "source_block_hash": "0x25ef0dad284d6bab913d20dff0c49ef8ed2ea5be69aa9cdddd1a943c29734508",
+      "source_observed_at": "2026-12-01T01:39:35+00:00",
+      "source_status": "dated_not_continuously_monitored",
+      "vault": "0x5c454f5526e41fbe917b63475cd8ca7e4631b147",
+      "venue": "Re Protocol instant redemption",
+      "source_formula_rows": [
+        {
+          "basis": "Source-formula arithmetic at pinned protocol prices, no caller/preview/simulation; range/funding flags alone do not establish executable capacity.",
+          "fee_susde_raw": "531484955012751564",
+          "gross_susde_raw": "885808258354585940157",
+          "input_reusd_shares": 1000,
+          "is_executable_quote": false,
+          "net_susde_raw": "885276773399573188593",
+          "usd_value_raw_wad": "1117024943167310500000",
+          "user_eligibility_and_remaining_limit": null,
+          "within_current_unreserved_vault_balance": true,
+          "within_per_redemption_usd_range": true,
+          "within_reported_remaining_global_daily_limit": true
+        },
+        {
+          "basis": "Source-formula arithmetic at pinned protocol prices, no caller/preview/simulation; range/funding flags alone do not establish executable capacity.",
+          "fee_susde_raw": "5314849550127515640",
+          "gross_susde_raw": "8858082583545859401571",
+          "input_reusd_shares": 10000,
+          "is_executable_quote": false,
+          "net_susde_raw": "8852767733995731885931",
+          "usd_value_raw_wad": "11170249431673105000000",
+          "user_eligibility_and_remaining_limit": null,
+          "within_current_unreserved_vault_balance": true,
+          "within_per_redemption_usd_range": true,
+          "within_reported_remaining_global_daily_limit": true
+        },
+        {
+          "basis": "Source-formula arithmetic at pinned protocol prices, no caller/preview/simulation; range/funding flags alone do not establish executable capacity.",
+          "fee_susde_raw": "53148495501275156409",
+          "gross_susde_raw": "88580825835458594015710",
+          "input_reusd_shares": 100000,
+          "is_executable_quote": false,
+          "net_susde_raw": "88527677339957318859301",
+          "usd_value_raw_wad": "111702494316731050000000",
+          "user_eligibility_and_remaining_limit": null,
+          "within_current_unreserved_vault_balance": true,
+          "within_per_redemption_usd_range": true,
+          "within_reported_remaining_global_daily_limit": true
+        },
+        {
+          "basis": "Source-formula arithmetic at pinned protocol prices, no caller/preview/simulation; range/funding flags alone do not establish executable capacity.",
+          "fee_susde_raw": "265742477506375782047",
+          "gross_susde_raw": "442904129177292970078552",
+          "input_reusd_shares": 500000,
+          "is_executable_quote": false,
+          "net_susde_raw": "442638386699786594296505",
+          "usd_value_raw_wad": "558512471583655250000000",
+          "user_eligibility_and_remaining_limit": null,
+          "within_current_unreserved_vault_balance": true,
+          "within_per_redemption_usd_range": true,
+          "within_reported_remaining_global_daily_limit": true
+        },
+        {
+          "basis": "Source-formula arithmetic at pinned protocol prices, no caller/preview/simulation; range/funding flags alone do not establish executable capacity.",
+          "fee_susde_raw": "531484955012751564094",
+          "gross_susde_raw": "885808258354585940157105",
+          "input_reusd_shares": 1000000,
+          "is_executable_quote": false,
+          "net_susde_raw": "885276773399573188593011",
+          "usd_value_raw_wad": "1117024943167310500000000",
+          "user_eligibility_and_remaining_limit": null,
+          "within_current_unreserved_vault_balance": true,
+          "within_per_redemption_usd_range": false,
+          "within_reported_remaining_global_daily_limit": true
+        }
+      ],
+      "public_transfer_proof": {
+        "actual_net_susde_vault_to_processed_user_match": true,
+        "actual_reusd_instant_to_zero_burn_match": true,
+        "actual_user_reusd_to_instant_share_transfer_match": true,
+        "amounts_raw": {
+          "fee": "88713455081887614",
+          "gross_payout": "147855758469812690750",
+          "net_payout": "147767045014730803136",
+          "shares_burned": "166925470694500247264"
+        },
+        "block_hash": "0xb44ddef67ebcd97d8bd712264e25a07093db1623199b0c878acd267c133ef52d",
+        "block_number": 26525005,
+        "block_time": "2026-11-30T02:09:35+00:00",
+        "matching_log_counts": {
+          "burn": 1,
+          "net_payout": 1,
+          "share_transfer": 1
+        },
+        "privacy": "No user/receiver/fromEOA identity or rawreceipt retained; comparisons performed only in memory.",
+        "processed_event_matches_v1": true,
+        "protocol_addresses": {
+          "instant": "0xa31deebb3680a3007120e74bcbdf4df36f042a40",
+          "payout_token": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+          "share_token": "0x5086bf358635b81d8c47c66d1c8b9e567db70c72",
+          "vault": "0x5c454f5526e41fbe917b63475cd8ca7e4631b147"
+        },
+        "qualification": "One successful historical canonical token transfer+burn sample, not whole-route or future capacity, holder eligibility guarantee or onward USDcash.",
+        "receipt_success": true,
+        "schema_version": "reusd-public-transfer-sample/2",
+        "status": "checked",
+        "transaction_hash": "0x248428e295b4b8721a57b329bae018c631cbdf5a36593dd5c1a05172235b3d2a"
+      }
     },
     "pools": [
       {
         "name": "Fluid reUSD/USDT",
         "pool_type": "fluid",
         "address": "0xb96cee75211700bc148b95b1c907d726791f4457",
-        "tvl_usd": 25180772.95,
-        "volume_24h_usd": 7813443.07
+        "tvl_usd": 25136843.22,
+        "volume_24h_usd": 7778394.83
       },
       {
         "name": "Curve reUSD/sUSDe",
         "pool_type": "curve_stableswap",
         "address": "0x5c2ab69eb2bf12a2f4572d178687bd4660512972",
-        "tvl_usd": 2251336.87,
-        "volume_24h_usd": 734451.84
+        "tvl_usd": 2247552.3,
+        "volume_24h_usd": 734453.09
       },
       {
         "name": "Curve reUSD/USDC",
         "pool_type": "curve_stableswap_cross_decimal",
         "address": "0xf74c91b36c26543a0aa820bef407a577e5498bf0",
-        "tvl_usd": 19354.36,
+        "tvl_usd": 19343.86,
         "volume_24h_usd": 601.04,
         "note": "Not used as the market-price source; the repository curve_pool strategy has a known cross-decimal scaling bug for 18-decimal reUSD versus 6-decimal USDC."
       },
@@ -203,11 +347,20 @@
         5000000.0,
         10000000.0
       ],
-      "basis": "The 50bps crossing is BRACKETED between $5,000,000 (clears) and $10,000,000 (456bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
+      "basis": "The 50bps crossing is BRACKETED between $5,000,000 (clears) and $10,000,000 (458bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
+    },
+    "primary_evidence_status": {
+      "status": "hash_verified_dated_oneoff",
+      "source": {
+        "block_hash": "0x25ef0dad284d6bab913d20dff0c49ef8ed2ea5be69aa9cdddd1a943c29734508",
+        "block_number": 26532036,
+        "block_time": "2026-12-01T01:39:35+00:00"
+      },
+      "source_clock_renewed": false
     }
   },
   "backing": {
-    "as_of": "2026-12-01T01:00:23Z",
+    "as_of": "2026-12-01T02:00:35Z",
     "as_of_basis": "Ethereum block time for supply/NAV; DefiLlama Re TVL carries its own daily observation timestamp",
     "collateral_ratio": null,
     "collateral_ratio_basis": "No collateral ratio is established. The on-chain share price and token supply measure issuer-valued claims, not reserve coverage; Re's reserve dashboard combines reUSD and reUSDe and does not expose an asset-attributed denominator suitable for a reUSD collateral ratio.",
@@ -216,11 +369,11 @@
     "nav_claim_value": 314271717.93,
     "nav_claim_value_basis": "Ethereum reUSD totalSupply() multiplied by SharePriceCalculator.getSharePrice(); this is claim value, not backing.",
     "ethereum_supply": 281347090.6391291,
-    "ethereum_supply_source": "reUSD totalSupply() at Ethereum block 26531841",
+    "ethereum_supply_source": "reUSD totalSupply() at Ethereum block 26532140",
     "protocol_reserves_passthrough": {
       "scope": "DefiLlama adapter-computed combined Re protocol TVL; not attributable to reUSD alone",
       "source": "https://api.llama.fi/protocol/re",
-      "retrieved_at": "2026-12-01T01:01:04Z",
+      "retrieved_at": "2026-12-01T02:00:41Z",
       "total_usd": 436823086.0,
       "breakdown": [
         {
@@ -297,12 +450,12 @@
     },
     "issuer_reported_metrics": {
       "status": "ok",
-      "last_attempt_at": "2026-12-01T01:01:04.430291+00:00",
+      "last_attempt_at": "2026-12-01T02:00:41.629527+00:00",
       "current": {
         "schema_version": "re_issuer_metrics/1",
         "source": "https://app.re.xyz/metrics",
-        "retrieved_at": "2026-12-01T01:01:04.956386+00:00",
-        "source_sha256": "78977eb0e7a510d0723af4c7e8f2ed9b54abef6d2ec1335387df7373df6f2d68",
+        "retrieved_at": "2026-12-01T02:00:42.178099+00:00",
+        "source_sha256": "e2f4b1cc2ef0b43d08b61d7f3f94113ad47de179a60749b8144f8daf921323b1",
         "scope": "issuer-reported combined Re program, multiple chains/products; attribution is issuer-assigned, not independent tranche backing",
         "daily_capital_history": [
           {
@@ -937,18 +1090,18 @@
           },
           {
             "reporting_date": "2026-12-01T00:00:00.000Z",
-            "onchain_capital": "188786642.246494",
+            "onchain_capital": "188770464.191995",
             "offchain_capital": "249627095.02133584",
             "premium_receivables": "318925958.48",
-            "total_tvl": "757339695.7478298"
+            "total_tvl": "757323517.6933309"
           }
         ],
         "latest_daily_capital": {
           "reporting_date": "2026-12-01T00:00:00.000Z",
-          "onchain_capital": "188786642.246494",
+          "onchain_capital": "188770464.191995",
           "offchain_capital": "249627095.02133584",
           "premium_receivables": "318925958.48",
-          "total_tvl": "757339695.7478298"
+          "total_tvl": "757323517.6933309"
         },
         "cards": [
           {
@@ -1320,7 +1473,7 @@
               },
               {
                 "reporting_date": "2026-12-01T00:00:00.000Z",
-                "value": "364314723.43315804"
+                "value": "364298531.1667204"
               }
             ]
           },
@@ -1693,7 +1846,7 @@
               },
               {
                 "reporting_date": "2026-12-01T00:00:00.000Z",
-                "value": "334544356.513372"
+                "value": "334528164.24693435"
               }
             ]
           },
@@ -3931,7 +4084,7 @@
               },
               {
                 "reporting_date": "2026-12-01T00:00:00.000Z",
-                "value": "188786642.246494"
+                "value": "188770464.191995"
               }
             ]
           },
@@ -5046,7 +5199,7 @@
               },
               {
                 "reporting_date": "2026-12-01T00:00:00.000Z",
-                "value": "15587071.705157043"
+                "value": "15587068.586446498"
               }
             ]
           }
@@ -5055,7 +5208,7 @@
           {
             "chain_id": 1,
             "chain_name": "Ethereum",
-            "source_as_of": "2026-12-01T01:00:36.497Z",
+            "source_as_of": "2026-12-01T01:58:30.364Z",
             "rows": [
               {
                 "tokenAddress": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497",
@@ -5153,7 +5306,7 @@
                 "byAsset": {
                   "reusd": {
                     "tokenBalance": "1821738164266140611",
-                    "custodialValueWei": "2037058661696804373",
+                    "custodialValueWei": "2037067334512225218",
                     "contractValueWei": "0"
                   },
                   "reusde": {
@@ -5163,8 +5316,8 @@
                   }
                 },
                 "tokenBalance": "1821738164266140611",
-                "valueWei": "2037058661696804373",
-                "custodialValueWei": "2037058661696804373",
+                "valueWei": "2037067334512225218",
+                "custodialValueWei": "2037067334512225218",
                 "contractValueWei": "0"
               },
               {
@@ -5175,7 +5328,7 @@
                 "byAsset": {
                   "reusd": {
                     "tokenBalance": "1353440228141697308010579",
-                    "custodialValueWei": "1462942743993492649011543",
+                    "custodialValueWei": "1462944117245011890644520",
                     "contractValueWei": "0"
                   },
                   "reusde": {
@@ -5185,8 +5338,8 @@
                   }
                 },
                 "tokenBalance": "1353440228141697308010579",
-                "valueWei": "1462942743993492649011543",
-                "custodialValueWei": "1462942743993492649011543",
+                "valueWei": "1462944117245011890644520",
+                "custodialValueWei": "1462944117245011890644520",
                 "contractValueWei": "0"
               }
             ],
@@ -5195,14 +5348,14 @@
           {
             "chain_id": 8453,
             "chain_name": "Base",
-            "source_as_of": "2026-12-01T01:00:36.340Z",
+            "source_as_of": "2026-12-01T01:58:30.162Z",
             "rows": [],
             "rows_status": "source_reported_empty"
           },
           {
             "chain_id": 42161,
             "chain_name": "Arbitrum",
-            "source_as_of": "2026-12-01T01:00:36.309Z",
+            "source_as_of": "2026-12-01T01:58:30.146Z",
             "rows": [
               {
                 "tokenAddress": "0x211Cc4DD073734dA055fbF44a2b4667d5E5fE5d2",
@@ -5235,7 +5388,7 @@
                   "reusd": {
                     "tokenBalance": "250000000",
                     "custodialValueWei": "0",
-                    "contractValueWei": "249919030000000000000"
+                    "contractValueWei": "249930010000000000000"
                   },
                   "reusde": {
                     "tokenBalance": "0",
@@ -5244,9 +5397,9 @@
                   }
                 },
                 "tokenBalance": "250000000",
-                "valueWei": "249919030000000000000",
+                "valueWei": "249930010000000000000",
                 "custodialValueWei": "0",
-                "contractValueWei": "249919030000000000000"
+                "contractValueWei": "249930010000000000000"
               }
             ],
             "rows_status": "issuer_reported"
@@ -5254,7 +5407,7 @@
           {
             "chain_id": 43114,
             "chain_name": "Avalanche",
-            "source_as_of": "2026-12-01T01:00:36.629Z",
+            "source_as_of": "2026-12-01T01:58:30.343Z",
             "rows": [
               {
                 "tokenAddress": "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7",
@@ -5305,10 +5458,10 @@
                   "label": "reUSDe Redemption Custodian"
                 }
               ],
-              "totalReserveValueWei": "109130147957633690076118681",
+              "totalReserveValueWei": "109130748695679447925820526",
               "valueWeiByAsset": {
-                "reusd": "109124648705300517773197068",
-                "reusde": "5499252333172302921613"
+                "reusd": "109125249413074071639067184",
+                "reusde": "5499282605376286753342"
               }
             },
             {
@@ -5382,7 +5535,7 @@
     }
   },
   "dependencies": {
-    "as_of": "2026-12-01T01:00:23Z",
+    "as_of": "2026-12-01T02:00:35Z",
     "upstream": [
       {
         "name": "Re Protocol SharePriceCalculator / NAV oracle write path",

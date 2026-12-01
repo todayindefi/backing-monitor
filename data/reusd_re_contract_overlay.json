@@ -7,18 +7,65 @@
     "structural_score": 4,
     "structural_score_source": "riskAnalyst:authored",
     "structural_score_generated_at": "2026-08-31T00:00:00Z",
-    "structural_score_basis": "Contract & Admin 4.0 held. The 48-hour token-upgrade delay does not cover mint, ICL, redemption, oracle and CCIP paths. At Ethereum block 26181136, NAVOracle constrains updates with 50/150bp normal/force bands, a 200bp cumulative budget over 14 days, 36-hour staleness, a four-hour force interval and a hard 24-hour markdown delay. Alternative writers and complete role/selector authority remain unclosed.",
+    "structural_score_basis": "Contract & Admin 4.0 retained. December 1 verified sampled 48-hour token admin and upgrade authority and the 3-of-5 Safe. Redemption role holders and delays, alternate valuation authority and full deployed assurance remain open.",
     "code_facts": [
-      "Sherlock collaborative audit, July 2026. [published document]",
-      "Certora formal verification, September 2025. [published document]",
-      "ERC1967 proxy; UUPS + AccessControl, not Ownable -- beacon and admin slots read zero because authority is role-gated inside the implementation. ⚠️ Zero slots here is manufactured immutability, not immutability. [riskAnalyst assessment]",
-      "Canonical registry: Sherlock July 2026 collaborative review; Certora September 2025 formal verification; Hacken NAV Oracle March 2025, core November 2024 and DeFi August 2024. Current implementation/commit correspondence and component coverage remain unverified."
+      "Certora Re Core, September 2025: manual assessment with 13 reported fixes. Deployed fix correspondence remains unverified.",
+      "Sherlock July 2026 reviewed the NAV stack. Hacken reviewed the NAV Oracle and earlier core generations. Current build mapping remains incomplete.",
+      "Verified source and matching runtime support the sampled token, ICL, redemption and NAV paths. The current instant redemption router was separately source-matched."
     ],
-    "authority_note": "⚠️ The authority half is security_analyst's hand-walk (2026-08-30) and is rendered from their file, not duplicated here. This overlay supplies only the code/audit half plus the score.",
+    "authority_note": "December 1 sampled controls and earlier historical authority topology retain separate evidence clocks. Current role, bypass and signing coverage remains bounded.",
     "cross_axis": [
-      "⚠️ The NAV / share-price write path is NOT covered by the 48h timelock. It appears on axis 1 as the mark's provenance and here as an authority path outside the delay -- SAME FACT, TWO QUESTIONS. Sources: riskAnalyst this desk's internal reusd-re assessment §V; security_analyst unmeasured[]; PegTracker nav_basis."
-    ]
+      "NAV controls use path-specific constraints. The sampled 48-hour token-upgrade delay does not establish an equivalent delay for every valuation or redemption action."
+    ],
+    "scoped_assurance": {
+      "authority_headline": "48h · token upgrades",
+      "authority_note": "The December 1 Ethereum check found a 48-hour delay on the sampled token admin and upgrade path. Delays for redemption and alternate valuation paths remain unverified.",
+      "scope_label": "Ethereum reUSD senior token and selected mint, redemption and NAV controls",
+      "block": 26531838,
+      "observed_at": "2026-12-01T00:59:47Z",
+      "findings": [
+        "The sampled timelock retains token admin and upgrade authority with a 48-hour delay. Governance Safe remained 3-of-5.",
+        "Instant redemption was unpaused with sUSDe payout and a 6 bp configured fee. Holder and global limits are configuration; payable capacity is separate.",
+        "The initial retrieval clock preceded the block header by 21 seconds. A same-hash check followed at 00:59:57 UTC."
+      ],
+      "sources": [
+        {
+          "label": "Ethereum authority pin",
+          "url": "https://etherscan.io/block/26531838"
+        }
+      ]
+    },
+    "assurance_checks": {
+      "reviewed": "2026-12-01",
+      "scope": "Ethereum reUSD token, senior ICL, instant redemption/router and NAV dependencies",
+      "rows": [
+        {
+          "kind": "audits",
+          "status": "Partial component scope",
+          "summary": "Hacken, Sherlock and Certora cover selected source and revisions. Certora Re Core was manual. Installed audit-build and remediation mapping remain incomplete.",
+          "source": "https://www.certora.com/reports/re-core"
+        },
+        {
+          "kind": "tests",
+          "status": "Deployed results unverified",
+          "summary": "Historical Hacken reviews documented tests and limitations. No passing tests or coverage were tied to these installed builds.",
+          "source": "https://hacken.io/audits/re-protocol/sca-re-re-defi-aug2024/"
+        },
+        {
+          "kind": "specs",
+          "status": "Source behavior documented",
+          "summary": "Matched source supports sampled mint, redemption and oracle constraints. Current build-matched formal proof results remain unverified.",
+          "source": "https://sourcify.dev/server/v2/contract/1/0xfe76cf5ed606593fb7764f33627b8d7e0f9fab66?fields=sources"
+        },
+        {
+          "kind": "bounty",
+          "status": "Exact coverage unverified",
+          "summary": "No active public terms naming the checked deployment, dependencies and eligible impacts were established.",
+          "source": "https://docs.re.xyz/"
+        }
+      ]
+    }
   },
-  "revised_at": "2026-10-13",
-  "revised_note": "Targeted canonical-report follow-up; original authority observation and score dates are preserved."
+  "revised_at": "2026-12-01",
+  "revised_note": "Targeted SecurityAnalyst assurance adoption. Existing authored score clock and separate evidence clocks retained."
 }
