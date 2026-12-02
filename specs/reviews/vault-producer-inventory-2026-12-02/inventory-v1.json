@@ -1,0 +1,113 @@
+{
+  "schema_version": "bm-vault-production-inventory/1",
+  "as_checked_at": "2026-12-02T02:33:35.820126+00:00",
+  "scope": "Read-only local code/config/filtered installed schedules; no source collection, retirement, jobs, publication or consumer selector changes.",
+  "active_publisher_schedule": "8 * * * *",
+  "direct_bm_collection": [
+    {
+      "product": "Ethereum syrupUSDC and syrupUSDT",
+      "scope": "Primary pool cash, queued shares/assets, request IDs and bounded processing-event history",
+      "code": "tools/refresh_syrup_redemptions.py",
+      "invocation": "Existing hourly publisher at :08",
+      "migration": "Highest priority: VT injected reader implemented and5offline tests checked; no live parity/scheduled source witness/consumer cutover yet.",
+      "retire_after": "Exact VT live parity, ordinary scheduled advance, lastgood/failure tests, BM normal/served acceptance; retire only this duplicate callsite."
+    },
+    {
+      "product": "Ethereum Reserve eUSD",
+      "scope": "Native finalized basket/receipt claims, supply/accounting/NAV, redemption/underlying liquidity/RSR quantities, maintained histories; currently also quote collection",
+      "code": "tools/refresh_eusd_product.py; config/eusd_product.json",
+      "invocation": "Installed 17 */2 * * *; --collect-quotes and --publish-staging verified, no --raw-file",
+      "migration": "Move native basket/NAV/strategy/redemption accounting into VT; keep Peg stability/history, Dex quote/depth and LMT underlying borrower/lookthrough as specialist inputs.",
+      "implementation_note": "BM runtime invokes accepted Peg reader modules reserve_eusd_reader/reserve_eusd_quotes; source reuse is not the same as producer handover. Do not copy raw/private captures or activate another schedule.",
+      "specialist_runtime_note": "Also invokes accepted LMT same-pin lookthrough reader with API/reconciliation flags; specialist implementation reused but BM currently orchestrates the live reads. Split native VT ownership from specialist lending/quotes on handover."
+    },
+    {
+      "product": "Spark allocator sUSDS treasury balance",
+      "scope": "One direct balance plus selected source block used to reconcile USDS/sUSDS allocator debt; not a standalone full vault collector",
+      "code": "tools/reconcile_spark_star.py",
+      "invocation": "Existing hourly publisher at :08",
+      "migration": "Small native lookthrough read to move to VT or appropriate shared lending/accounting owner. BM keeps explanatory projection. Do not move Sky-wide reserve accounting solely because one receipt is sUSDS."
+    }
+  ],
+  "not_bm_native_vault_collectors": [
+    {
+      "product": "syrupUSDC/USDT NAV and core pool accounting",
+      "status": "Active publisher selectors and selected payload show VT native accounting already. Broader Maple issuer credit book/metadata remain separate source domains."
+    },
+    {
+      "product": "fxSAVE/fxSP",
+      "status": "Active publisher VT route selector exists; BM transports/projects accepted FX bundle. Legacy Peg preparation branch is not active under that selector."
+    },
+    {
+      "product": "scrvUSD",
+      "status": "Active native selector exists; BM is consumer. Root legacy producer label alone does not identify selected nested native source."
+    },
+    {
+      "product": "sSwanUSD and stcUSD",
+      "status": "VT exact wrapper feeds; BM dashboard/staging assembly and source bindings, not a new BM wrapper collector."
+    },
+    {
+      "product": "PRIME receipt mix/reconciliation and cUSD reserve/operator book",
+      "status": "Peg-owned collector code, not BM source collection. BM public allowlisted subsets are transitional display/value fixtures; VT primary production handover inventory already delivered."
+    },
+    {
+      "product": "sfrxUSD",
+      "status": "Current normal backing source remains Peg; VT normalized/source import work is not proof of full native source ownership. Needs controlled producer migration, not a BM collector shutdown."
+    },
+    {
+      "product": "Royco Senior and sINF",
+      "status": "VT native hourly profiles/interface accepted; no new BM recurring collector. First distinct scheduled output and consumer acceptance are separate."
+    },
+    {
+      "product": "thBILL",
+      "status": "Standalone dashboard uses Peg metrics; no BM native recurring thBILL collector. Unrelated production repair is awaiting explicit release approval."
+    }
+  ],
+  "non_vault_bm_collection_separate_decision": [
+    {
+      "product": "frxUSD",
+      "code": "frxusd_backing_verifier.py",
+      "scope": "Native reserve/custodian balance and supply/liability verifier, hourly; non-vault stablecoin reserve perimeter."
+    },
+    {
+      "product": "Metronome msUSD",
+      "code": "msusd_metronome_backing_analyzer.py",
+      "scope": "Multichain synthetic stablecoin collateral/debt/oracle backing, hourly; not an ERC4626 vault tracker."
+    },
+    {
+      "product": "frxUSD third-party reserve comparison",
+      "code": "frxusd_defillama_evidence.py",
+      "scope": "Hourly external verifier adapter plus reconciliation, not vault-native NAV. Specialist ownership can be decided separately."
+    }
+  ],
+  "one_off_or_unscheduled_not_to_restart": [
+    {
+      "products": "Royco financial scenario tools, lending/PT/ETH wrapper snapshots, historical BTC and exit studies",
+      "status": "Collector scripts exist but not found in active BM crontab/current publisher callsites. Not current recurring producers; do not rerun to migrate."
+    },
+    {
+      "product": "USDai/sUSDai issuer loan dashboard adapter",
+      "code": "tools/refresh_usdai_loan_dashboard.py",
+      "status": "Supports manual explicit --fetch; no installed BM recurring call found in this audit."
+    },
+    {
+      "product": "syrupUSDG product runtime",
+      "code": "tools/refresh_syrupusdg_product.py",
+      "status": "Configuration cadence.installed=false; no BM scheduled job found. Treat as candidate assembly, not active2h collection."
+    }
+  ],
+  "ownership_target": "VT native vault NAV/backing/strategy/redemption monitoring; BM validation, source selection, dashboard rendering, public projection and served QA. Stability, venues/quotes, documentary issuer, controls and grades retain designated specialist owners.",
+  "order": [
+    "Finish Syrup redemption handover already in progress",
+    "Inventory and port exact Reserve eUSD native runtime with specialist splits",
+    "Move the small Spark sUSDS treasury read to the correct native/lookthrough owner",
+    "Continue Peg-to-VT PRIME/cUSD/sfrxUSD handovers without calling them BM collector migration"
+  ],
+  "acceptance_gate": [
+    "Exact identities/units/perimeters and immutable source clocks",
+    "Offline source-qualified replay and live parity",
+    "Ordinary scheduled source advance; lastgood/hash/stale/failure behavior",
+    "BM normal consumer and served UI QA with rollback",
+    "Only then remove duplicate native source reads; keep unrelated schedules/specialists"
+  ]
+}

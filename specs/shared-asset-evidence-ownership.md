@@ -4,20 +4,22 @@ User decision, 2026-11-04. Applies to report and dashboard evidence going forwar
 
 ## Ownership
 
-BackingMonitor owns the canonical backing-data product: collection orchestration, collateral/liability/circulation accounting, custody/encumbrance perimeter, reconciliation, uncertainty and normalized exports for riskAnalyst, TIDR and BM views. Existing specialist readers can remain implementation components. Avoid a parallel report-only backing pipeline.
+For vaults and redeemable strategy shares, VaultTracker is the target primary producer of native NAV, backing, strategy, custody, queue and redemption observations. BackingMonitor primarily consumes, validates, assembles and renders those products; it must not establish a parallel recurring vault collector. Existing BM collection is transitional until exact producer parity, scheduled delivery, failure behavior and consumer acceptance are verified. See the [December2 active-collector inventory](reviews/vault-producer-inventory-2026-12-02/inventory-v1.json).
+
+For non-vault assets, BackingMonitor retains the explicitly assigned backing-data assembly and reserve/liability reconciliation scope, using specialist producers where appropriate. This vault handover does not automatically transfer stablecoin reserve verifiers or retire any collector, job or specialist source.
 
 This supersedes the older BM six-axis specification's blanket rule that primary backing must always be produced in PegTracker. Migrate per asset, with explicit source cutover/acceptance; preserve existing production readers and schedules until their replacements are verified. No global collector move or cron change is authorized by this policy alone.
 
 | Axis | Primary evidence ownership | BM responsibility | RiskAnalyst responsibility |
 |---|---|---|---|
-| 1 Stability | Existing price/reference/history producer, currently usually PegTracker | Consume/reference normalized price and NAV evidence; preserve clocks and mark basis | Interpret stability versus the asset's own reference; author report grade |
-| 2 Backing | BM canonical backing product; reusable specialist readers underneath | Own accounting perimeter, collection, reconciliation and export; leave impossible ratios unavailable | Interpret financial quality/uncertainty and author grade; no parallel recurring balance collection |
-| 3 Liquidity & Exit | Existing venue/quote owners (DexTracker, PegTracker, PendleTracker as applicable); protocol redemption state coordinated by BM | Assemble exact route stages, units, fees, eligibility, queue/bridge limits and coverage; designate one field owner where existing outputs overlap | Judge cash-exit risk and score; distinguish quotes, simulation, eligibility and settlement |
+| 1 Stability | PegTracker owns peg/stability and comparable history; VaultTracker produces native vault NAV | Consume PegTracker peg and history; read vault NAV from VaultTracker directly or through a lineage-preserving PegTracker export. Preserve clocks and mark basis | Interpret stability versus the asset's own reference; author report grade |
+| 2 Backing | VaultTracker for native vault backing and strategy; BM canonical backing product for non-vault assets, with specialist readers | Consume VaultTracker for accepted vault deployments; own aggregate and non-vault reserve reconciliation and export; leave unsupported ratios unavailable | Interpret financial quality/uncertainty and author grade; no parallel recurring balance collection |
+| 3 Liquidity & Exit | Existing venue/quote owners (DexTracker, PegTracker, PendleTracker as applicable); VaultTracker owns native vault redemption/queue observations; BM coordinates composed route evidence | Normally show a sized ladder per material supported route, with units, fees, eligibility, queue/bridge limits and evidence type. Give unsupported routes explicit gaps; designate one field owner where outputs overlap | Judge cash-exit risk and score; distinguish quotes, simulation, eligibility and settlement |
 | 4 Dependencies | RiskAnalyst interpretation; producer look-through/composition evidence | Supply measured holdings, concentration and dependency inputs with attribution | Own causal dependency assessment and grade |
 | 5 Contract & Admin | security_analyst live authority/code/control verification; RiskAnalyst code/audit interpretation | Project and consume the owner's observations; never renew their clocks by fetching | Interpret controls/code risks and author grade |
 | 6 Issuer | DeFiAnalyst canonical documentary identities/terms/news/governance; relevant financial producers | Consume reviewed component exports and financial evidence, respecting publication permissions | Own issuer interpretation and grade |
 
-BM is the shared assembler and backing producer, not a replacement researcher for every axis. Existing dashboard-computed bands and report-authored grades retain their respective methodologies and labels; this policy does not automatically unify scores or authorize BM to change authored grades.
+BM is the shared assembler and vault-data consumer, with explicitly assigned non-vault reconciliation responsibilities; it is not a replacement researcher for every axis. Existing dashboard-computed bands and report-authored grades retain their respective methodologies and labels; this policy does not automatically unify scores or authorize BM to change authored grades.
 
 ## Two independent decisions for every asset
 
