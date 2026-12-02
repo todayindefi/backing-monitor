@@ -146,6 +146,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     args = parser.parse_args()
+    selector = ROOT / '.private-reviews/syrup-redemptions-vt-route/selector.json'
+    if selector.exists():
+        from read_syrup_redemptions_vaulttracker import sync_selected
+        return sync_selected(selector, args.data_dir)
     failed = False
     for slug in POOLS:
         observation = None
