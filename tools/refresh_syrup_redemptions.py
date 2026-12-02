@@ -147,7 +147,16 @@ def main():
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     args = parser.parse_args()
     selector = ROOT / '.private-reviews/syrup-redemptions-vt-route/selector.json'
-    if selector.exists():
+    # VT is now the accepted owner. Missing/broken selection must not reopen
+    # duplicate BM collection. Legacy reads require an explicit rollback record.
+    try:
+        selection = json.loads(selector.read_text())
+    except (OSError, ValueError):
+        selection = {}
+    legacy_rollback = (selection.get('schema_version') == 'bm-vt-syrup-redemptions-selection/1'
+                       and selection.get('source') == 'BackingMonitorLegacy'
+                       and selection.get('rollback_approved') is True)
+    if not legacy_rollback:
         from read_syrup_redemptions_vaulttracker import sync_selected
         return sync_selected(selector, args.data_dir)
     failed = False

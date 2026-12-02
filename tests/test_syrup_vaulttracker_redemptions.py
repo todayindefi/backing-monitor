@@ -40,7 +40,7 @@ class VTSourceBoundaries(unittest.TestCase):
             module.project(self.client, 'syrupusdc', 'test-clock')
 
     def test_source_failure_future_and_stale_do_not_fall_back(self):
-        for status in ['missing', 'future_clock', 'stale']:
+        for status in ['missing', 'future_clock', 'stale', 'last_good_after_failed_attempt']:
             self.view['status'] = status
             with self.assertRaises(ValueError):
                 module.project(self.client, 'syrupusdc', 'test-clock')
@@ -113,6 +113,37 @@ class VTSourceBoundaries(unittest.TestCase):
                     patch.object(sys, 'argv', ['refresh_syrup_redemptions.py', '--data-dir', str(root / 'data')]):
                 self.assertEqual(reader.main(), 1)
                 sync.assert_called_once()
+
+    def test_missing_selector_cannot_reopen_duplicate_collection(self):
+        reader_spec = importlib.util.spec_from_file_location('missing_selector_entrypoint',
+            ROOT / 'tools/refresh_syrup_redemptions.py')
+        reader = importlib.util.module_from_spec(reader_spec)
+        reader_spec.loader.exec_module(reader)
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(reader, 'ROOT', Path(folder)), \
+                patch.object(reader, 'RPC', side_effect=AssertionError('No automatic native fallback')), \
+                patch.object(module, 'sync_selected', return_value=1) as sync, \
+                patch.dict(sys.modules, {'read_syrup_redemptions_vaulttracker': module}), \
+                patch.object(sys, 'argv', ['refresh_syrup_redemptions.py', '--data-dir', folder]):
+            self.assertEqual(reader.main(), 1)
+            sync.assert_called_once()
+
+    def test_explicit_approved_legacy_rollback_remains_available(self):
+        reader_spec = importlib.util.spec_from_file_location('rollback_entrypoint',
+            ROOT / 'tools/refresh_syrup_redemptions.py')
+        reader = importlib.util.module_from_spec(reader_spec)
+        reader_spec.loader.exec_module(reader)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            selection = root / '.private-reviews/syrup-redemptions-vt-route/selector.json'
+            selection.parent.mkdir(parents=True)
+            selection.write_text(json.dumps(dict(schema_version='bm-vt-syrup-redemptions-selection/1',
+                source='BackingMonitorLegacy', rollback_approved=True)))
+            with patch.object(reader, 'ROOT', root), patch.object(reader, 'RPC') as rpc, \
+                    patch.object(reader, 'observe', return_value={'status': 'ok'}), \
+                    patch.object(sys, 'argv', ['refresh_syrup_redemptions.py', '--data-dir', folder]):
+                self.assertEqual(reader.main(), 0)
+                self.assertEqual(rpc.call_count, 2)
 
 
 if __name__ == '__main__':

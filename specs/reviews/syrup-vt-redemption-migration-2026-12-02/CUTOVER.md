@@ -9,7 +9,9 @@ BM still invokes `tools/refresh_syrup_redemptions.py` through its existing hourl
 publisher. With `.private-reviews/syrup-redemptions-vt-route/selector.json` selected,
 that entrypoint performs ONLY local VT client reads/projection and never creates
 the old RPC client. No BM job is removed and no other source collector is changed.
-Absent selector preserves the prior BM behavior until deliberately activated.
+Missing or malformed selectors fail closed; they never reopen native BM reads.
+Legacy collection requires an explicit selection with source=BackingMonitorLegacy
+and rollback_approved=true under the same schema.
 
 Selector schema `bm-vt-syrup-redemptions-selection/1`: `source=VaultTracker`,
 `pointer=/home/danger/VaultTracker/data/runtime/syrup-redemptions/feed/current.json`,
@@ -26,7 +28,7 @@ Both source blocks26539638/2026-12-02T03:07:23Z advanced vs first live fixture;
 4immutable history states checked. VT witness SHA256:
 8b44e2f6c983f6478f7af25e84b9beaf3c9e080574918782e1e1c905f59f47cb.
 
-Verification:8adapter/cutover tests,5old-reader tests and existing renderer tests;
+Verification:10adapter/cutover tests,5old-reader tests and existing renderer tests;
 8actual local browser cases bothassets×desktop/mobile×light/dark. A forced selected
 failure skips native calls and preserves other axes/score/source clocks while
 marking redemption unavailable. No claim of full executable settlement/capacity.
@@ -37,7 +39,7 @@ code, snapshot prior selector/4public files locally, select VT, run only this lo
 reader and publish only the4changed Syrup data files. Do not rerun full collectors.
 Then verify exact hosted payload generation/hash and existing dashboard content.
 
-Rollback: under the same lock preserve the failed attempt, restore prior selector
-(or remove the new selector if absent previously), and restore the4saved public
-files. That explicitly restores the existing native BM branch; notify VT before
+Rollback: under the same lock preserve the failed attempt, write the explicit approved legacy rollback selector described above, and restore
+the4saved public files. Removing the selector deliberately does NOT restore native
+collection. The rollback record explicitly restores the native BM branch; notify VT before
 retiring/altering its job to avoid unnoticed duplication. Never fallback silently.
