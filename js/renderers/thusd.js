@@ -31,6 +31,11 @@ var ThusdRenderer = {
     // ============================================================
     _isThusd: function(slug) { return slug === 'thusd'; },
 
+    _historyDate: function(stamp) {
+        if (typeof stamp !== 'string') return new Date(NaN);
+        return new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(stamp) ? stamp : stamp + 'Z');
+    },
+
     _truncAddr: function(addr) {
         if (!addr) return '-';
         return addr.slice(0, 6) + '...' + addr.slice(-4);
@@ -111,8 +116,8 @@ var ThusdRenderer = {
         if (Array.isArray(navHistory) && navHistory.length >= 2) {
             var first = navHistory[0];
             var last  = navHistory[navHistory.length - 1];
-            var t0 = new Date(first.timestamp).getTime();
-            var t1 = new Date(last.timestamp).getTime();
+            var t0 = ThusdRenderer._historyDate(first.timestamp).getTime();
+            var t1 = ThusdRenderer._historyDate(last.timestamp).getTime();
             var days = (t1 - t0) / 86400000;
             if (days >= 7 && first.share_price > 0) {
                 return Math.pow(last.share_price / first.share_price, 365 / days) - 1;
@@ -656,9 +661,13 @@ var ThusdRenderer = {
     _drawCoverageChart: function(entries) {
         var ctx = document.getElementById('thusd-coverage-chart');
         if (!ctx || typeof Chart === 'undefined' || !Array.isArray(entries) || entries.length < 2) return;
+        entries = entries.filter(function(e) {
+            return e && typeof e.on_chain_coverage_pct === 'number' && Number.isFinite(e.on_chain_coverage_pct) &&
+                Number.isFinite(ThusdRenderer._historyDate(e.timestamp).getTime());
+        });
+        if (entries.length < 2) return;
         var labels = entries.map(function(e) {
-            var ts = e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z';
-            return new Date(ts);
+            return ThusdRenderer._historyDate(e.timestamp);
         });
         var data = entries.map(function(e) { return e.on_chain_coverage_pct * 100; });
 
@@ -678,7 +687,7 @@ var ThusdRenderer = {
             line70:  { type: 'line', yMin: 70,  yMax: 70,  borderColor: '#dc2626', borderWidth: 1, borderDash: [4, 4], label: { content: 'Validator floor (70%)', display: true, position: 'end', font: { size: 9 }, color: '#dc2626' } }
         };
         if (stepIso) {
-            var sd = new Date(stepIso.endsWith('Z') ? stepIso : stepIso + 'Z');
+            var sd = ThusdRenderer._historyDate(stepIso);
             annotations.stepMark = {
                 type: 'line',
                 xMin: sd,
@@ -781,15 +790,13 @@ var ThusdRenderer = {
         var launchMs = new Date(THUSD_LAUNCH_ISO).getTime();
 
         var points = entries.map(function(e) {
-            var ts = e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z';
-            return { x: new Date(ts), y: e.share_price };
+            return { x: ThusdRenderer._historyDate(e.timestamp), y: e.share_price };
         });
 
         // 6% / 10% APY trajectory curves anchored at launch.
         function curve(rate) {
             return entries.map(function(e) {
-                var ts = e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z';
-                var d = new Date(ts);
+                var d = ThusdRenderer._historyDate(e.timestamp);
                 var days = (d.getTime() - launchMs) / 86400000;
                 return { x: d, y: Math.pow(1 + rate, days / 365) };
             });

@@ -56,3 +56,15 @@ sandbox.ThusdRenderer._renderReservesDonut({on_chain_coverage: {
 assert(!canvas.hidden);
 assert.equal(JSON.stringify(chartConfig.data.datasets[0].data), '[0,0,0]');
 console.log('PASS unavailable headline and donut clear stale values; actual zero remains measured');
+assert.equal(sandbox.ThusdRenderer._historyDate('2026-12-03T09:45:59+00:00').getTime(),
+             sandbox.ThusdRenderer._historyDate('2026-12-03T09:45:59Z').getTime());
+assert.equal(sandbox.ThusdRenderer._historyDate('2026-12-03T09:45:59').getTime(),
+             sandbox.ThusdRenderer._historyDate('2026-12-03T09:45:59Z').getTime());
+sandbox.ThusdRenderer._drawCoverageChart([
+  {timestamp: '2026-12-03T09:00:00+00:00', on_chain_coverage_pct: 0.4},
+  {timestamp: '2026-12-03T09:30:00Z', on_chain_coverage_pct: null, peg_market_price: 0.99},
+  {timestamp: '2026-12-03T10:00:00Z', on_chain_coverage_pct: 0}
+]);
+assert.equal(JSON.stringify(chartConfig.data.datasets[0].data), '[40,0]');
+assert(chartConfig.data.labels.every(d => Number.isFinite(d.getTime())));
+console.log('PASS explicit UTC offsets/legacy UTC and market-only gaps; measured zero plotted');
