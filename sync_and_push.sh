@@ -379,6 +379,15 @@ if [ "$MODE" = publish ] && [ ! -f .private-reviews/vaulttracker-fx-route/select
     fi
 fi
 
+# thUSD native financial fields and histories are VT-owned. Specialist copies
+# above remain intact; unavailable native data is product-local, never a Peg fallback.
+if [ "$MODE" = publish ] && [ -f tools/sync_thusd_native.py ]; then
+    if ! PYTHONDONTWRITEBYTECODE=1 python3 tools/sync_thusd_native.py; then
+        echo "ERROR thUSD native consumer integrity/write failure; refusing mixed-source publication" >&2
+        exit 1
+    fi
+fi
+
 # USDS/sUSDS are measured by PegTracker, but the dashboard owns several
 # cross-file semantics: retained pre/post executive observations, distinct
 # fixed-rate capacity and quote-ladder meanings, and sUSDS's two-leg exit.  Run

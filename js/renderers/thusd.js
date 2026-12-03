@@ -353,8 +353,8 @@ var ThusdRenderer = {
     // §1 Headline card
     // ============================================================
     _renderHeadlineCard: function(spec, s) {
-        var supply = s.circulating_supply || 0;
-        var sthusd = s.sthusd_supply || 0;
+        var supply = s.circulating_supply;
+        var sthusd = s.sthusd_supply;
         var stakingPct = (s.staking_ratio != null) ? (s.staking_ratio * 100) : null;
 
         var covPct = (s.on_chain_coverage_pct != null) ? s.on_chain_coverage_pct * 100 : null;
@@ -388,8 +388,8 @@ var ThusdRenderer = {
                 // Supply cell
                 '<div class="bg-slate-50 dark:bg-slate-700 rounded-lg p-3">' +
                     '<div class="text-xs text-slate-500 uppercase font-medium">Supply</div>' +
-                    '<div class="text-lg font-bold text-slate-800 dark:text-slate-100">' + CommonRenderer.formatCurrency(supply) + '</div>' +
-                    '<div class="text-xs text-slate-500 mt-1">sthUSD: ' + CommonRenderer.formatCurrency(sthusd) +
+                    '<div class="text-lg font-bold text-slate-800 dark:text-slate-100">' + (supply != null ? CommonRenderer.formatCurrency(supply) : 'Unavailable') + '</div>' +
+                    '<div class="text-xs text-slate-500 mt-1">sthUSD: ' + (sthusd != null ? Number(sthusd).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' shares' : 'Unavailable') +
                         (stakingPct != null ? ', <span class="font-mono">' + stakingPct.toFixed(2) + '%</span> staked' : '') +
                     '</div>' +
                 '</div>' +
@@ -402,7 +402,7 @@ var ThusdRenderer = {
                 // NAV / APY cell
                 '<div class="bg-slate-50 dark:bg-slate-700 rounded-lg p-3">' +
                     '<div class="text-xs text-slate-500 uppercase font-medium">sthUSD NAV / APY</div>' +
-                    '<div class="text-lg font-bold text-slate-800 dark:text-slate-100">' + (sharePrice != null ? '$' + sharePrice.toFixed(6) : '—') + '</div>' +
+                    '<div class="text-lg font-bold text-slate-800 dark:text-slate-100">' + (sharePrice != null ? sharePrice.toFixed(6) + ' thUSD/share' : '—') + '</div>' +
                     '<div class="text-xs text-slate-500 mt-1" id="thusd-apy-line">' +
                         (apyPct != null ? '≈ <span class="font-mono">' + apyPct.toFixed(1) + '%</span> APY since launch — 6–10% target' : 'APY — pending history') +
                     '</div>' +
@@ -458,10 +458,11 @@ var ThusdRenderer = {
     // ============================================================
     _renderReserveComposition: function(spec, s) {
         var oc = spec.on_chain_coverage || {};
-        var thbillUsd = (oc.thbill_at_reserve || 0) * (oc.thbill_nav_per_share || 1);
-        var usdt = oc.usdt_at_reserve || 0;
-        var usdc = oc.usdc_at_reserve || 0;
-        var total = thbillUsd + usdt + usdc;
+        var thbillUsd = oc.thbill_at_reserve != null && oc.thbill_nav_per_share != null
+            ? oc.thbill_at_reserve * oc.thbill_nav_per_share : null;
+        var usdt = oc.usdt_at_reserve != null ? oc.usdt_at_reserve : null;
+        var usdc = oc.usdc_at_reserve != null ? oc.usdc_at_reserve : null;
+        var total = thbillUsd != null && usdt != null && usdc != null ? thbillUsd + usdt + usdc : null;
 
         var rows = [
             ['thBILL @ NAV', thbillUsd, oc.thbill_at_reserve, 'shares ×$' + (oc.thbill_nav_per_share != null ? oc.thbill_nav_per_share.toFixed(6) : '—') + ' NAV'],
@@ -474,7 +475,7 @@ var ThusdRenderer = {
             var usd = r[1];
             var native = r[2];
             var note = r[3];
-            var pct = total > 0 ? (usd / total * 100) : 0;
+            var pct = total > 0 && usd != null ? (usd / total * 100) : null;
             var color = THUSD_RESERVE_COLORS[label] || '#94a3b8';
             var labelCls = 'text-slate-800';
             return '<tr>' +
@@ -482,25 +483,34 @@ var ThusdRenderer = {
                     '<span class="inline-block w-2.5 h-2.5 rounded-sm mr-2 align-middle" style="background:' + color + '"></span>' +
                     label +
                 '</td>' +
-                '<td class="text-right font-mono">' + CommonRenderer.formatCurrencyExact(usd) + '</td>' +
-                '<td class="text-right font-mono">' + pct.toFixed(2) + '%</td>' +
+                '<td class="text-right font-mono">' + (usd != null ? CommonRenderer.formatCurrencyExact(usd) : 'Unavailable') + '</td>' +
+                '<td class="text-right font-mono">' + (pct != null ? pct.toFixed(2) + '%' : '—') + '</td>' +
                 '<td class="text-xs text-slate-500">' + note + '</td>' +
             '</tr>';
         }).join('');
         resRows += '<tr class="font-bold border-t-2 border-slate-200">' +
             '<td>Selected assets total</td>' +
-            '<td class="text-right font-mono">' + CommonRenderer.formatCurrencyExact(total) + '</td>' +
-            '<td class="text-right">100.00%</td>' +
+            '<td class="text-right font-mono">' + (total != null ? CommonRenderer.formatCurrencyExact(total) : 'Unavailable') + '</td>' +
+            '<td class="text-right">' + (total > 0 ? '100.00%' : '—') + '</td>' +
             '<td></td>' +
         '</tr>';
 
         var reserveSafe = oc.thusd_reserve_safe;
+        var native = spec.vaulttracker_native_qualification;
+        var nativeClock = native && (native.source_clocks || {}).ethereum;
+        var nativeBlock = nativeClock && Number(nativeClock.block_number);
+        var nativeTime = nativeClock && Date.parse(nativeClock.block_time);
+        var producerNote = native ? '<div class="text-xs text-slate-500 mb-3" data-native-owner="VaultTracker">' +
+            'Native backing: VaultTracker' + (native.source_status === 'unavailable' ? ' · Unavailable' : '') +
+            (Number.isFinite(nativeBlock) ? ' · Ethereum block ' + nativeBlock : '') +
+            (Number.isFinite(nativeTime) ? ' · ' + new Date(nativeTime).toISOString() : '') + '</div>' : '';
 
         return '<div class="panel">' +
             '<div class="panel-title">Backing — Selected wallet assets</div>' +
+            producerNote +
             '<div class="text-xs text-slate-500 mb-4">' +
                 'Reserve Safe: ' + ThusdRenderer._addrLink(reserveSafe, 'ethereum') + '. ' +
-                'BM measures the three assets below. The difference to supply is an arithmetic residual. Other on-chain and off-chain positions can sit outside these reads.' +
+                'Observed balances cover the three assets below. The difference to supply is an arithmetic residual. Other on-chain and off-chain positions can sit outside these reads.' +
             '</div>' +
             '<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">' +
                 '<div class="lg:col-span-2" style="height:260px">' +
@@ -576,12 +586,21 @@ var ThusdRenderer = {
         var ctx = document.getElementById('thusd-reserves-donut');
         if (!ctx || typeof Chart === 'undefined') return;
         var oc = spec.on_chain_coverage || {};
-        var thbillUsd = (oc.thbill_at_reserve || 0) * (oc.thbill_nav_per_share || 1);
-        var values = [thbillUsd, oc.usdt_at_reserve || 0, oc.usdc_at_reserve || 0];
+        if (window._thusdReservesDonut) {
+            window._thusdReservesDonut.destroy();
+            window._thusdReservesDonut = null;
+        }
+        if (oc.thbill_at_reserve == null || oc.thbill_nav_per_share == null ||
+                oc.usdt_at_reserve == null || oc.usdc_at_reserve == null) {
+            ctx.hidden = true;
+            return;
+        }
+        ctx.hidden = false;
+        var thbillUsd = oc.thbill_at_reserve * oc.thbill_nav_per_share;
+        var values = [thbillUsd, oc.usdt_at_reserve, oc.usdc_at_reserve];
         var labels = ['thBILL @ NAV', 'USDT @ reserve', 'USDC @ reserve'];
         var colors = labels.map(function(l) { return THUSD_RESERVE_COLORS[l]; });
 
-        if (window._thusdReservesDonut) window._thusdReservesDonut.destroy();
         window._thusdReservesDonut = new Chart(ctx, {
             type: 'doughnut',
             data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }] },
@@ -853,6 +872,11 @@ var ThusdRenderer = {
         var chains = t1.chains || {};
         var lockbox = t1.lockbox || {};
         var cons = (t1.conservation && t1.conservation.thusd) || {};
+        var nativeQualification = spec.vaulttracker_native_qualification || {};
+        var clockWarnings = (nativeQualification.qualifications || {}).source_clock_warnings || {};
+        var clockNote = Object.keys(clockWarnings).length ?
+            '<p class="text-xs text-amber-600 mb-3">Source clock warning: a returned block timestamp was later than retrieval. ' +
+            'Original clocks are preserved; cross-chain verification remains qualified.</p>' : '';
 
         function fmt(n) { return n != null ? n.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + ' thUSD' : '—'; }
 
@@ -865,14 +889,17 @@ var ThusdRenderer = {
         var locked = lockbox.thusd_locked;
 
         var deltaPct = cons.delta_pct;
-        var verified = cons.verified;
-        var consState = verified ? 'ok' : 'critical';
-        var deltaText = (deltaPct != null) ? (deltaPct * 100).toExponential(2) + '%' : '—';
+        var verified = cons.verified === true;
+        var broken = cons.verified === false;
+        var consState = verified ? 'ok' : broken ? 'critical' : 'warn';
+        // Producer delta_pct is already percent. Missing chains are unknown,
+        // not verified by a truthy status string or proven broken by a null.
+        var deltaText = (deltaPct != null) ? Number(deltaPct).toExponential(2) + '%' : '—';
 
         var rows = [
             ['Ethereum',              ethSupply, 'Canonical (mint)'],
             ['Arbitrum',              arbSupply, 'OFT mirror'],
-            ['Stable',                stbSupply, 'OFT mirror — currently holds the bulk of bridged supply'],
+            ['Stable',                stbSupply, 'OFT mirror'],
             ['<strong>Lockbox (Eth)</strong>', locked, 'Should match Arbitrum + Stable sum']
         ];
 
@@ -884,19 +911,21 @@ var ThusdRenderer = {
             '</tr>';
         }).join('');
 
-        var consColor = verified ? 'text-green-600' : 'text-red-600';
+        var consColor = verified ? 'text-green-600' : broken ? 'text-red-600' : 'text-amber-600';
         trs += '<tr class="font-bold border-t-2 border-slate-200">' +
             '<td>Conservation</td>' +
             '<td class="text-right font-mono ' + consColor + '">' + deltaText + ' Δ</td>' +
-            '<td>' + ThusdRenderer._statusPill(verified ? 'verified' : 'BROKEN', consState) + '</td>' +
+            '<td>' + ThusdRenderer._statusPill(verified ? 'verified' : broken ? 'BROKEN' : 'Unverified / partial', consState) + '</td>' +
         '</tr>';
 
         return '<div class="panel">' +
             '<div class="panel-title">Cross-chain Conservation</div>' +
             '<div class="text-xs text-slate-500 mb-3">' +
                 'Per-chain thUSD supply vs the Ethereum-side lockbox. ' +
-                'Conservation failure (Δ &gt; 1e-6) means the OFT bridge has accounted for more or less than it should.' +
+                'Verification requires all included chains and the producer’s stated tolerance. ' +
+                'Per-chain pins can differ; a mismatch alone does not establish bridge loss.' +
             '</div>' +
+            clockNote +
             '<div class="dashboard-table-scroll"><table class="data-table">' +
                 '<thead><tr>' +
                     '<th>Chain</th>' +
