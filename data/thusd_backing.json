@@ -8,68 +8,65 @@
     "circulating_supply": 137008128.393255,
     "total_supply": 137008128.393255,
     "sthusd_supply": 21487383.311126,
-    "staking_ratio": 0.156833,
+    "staking_ratio": 0.15683290884355908,
     "sthusd_share_price": 1.020395,
     "total_backing": null,
     "collateral_ratio": null,
     "backing_provenance": "off_chain_undisclosed",
     "on_chain_reserves_usd": 59253496.16847626,
     "thusd_supply_usd": 137008128.393255,
-    "on_chain_coverage_pct": 0.4324816115902314,
-    "on_chain_coverage_provenance": "thbill_at_reserve_at_nav + usdt + usdc at thUSD reserve Safe (0xec417ccb6dd26868cca993a92f37217b1d4b3c2f)",
+    "on_chain_coverage_pct": 0.43248161159023135,
+    "on_chain_coverage_provenance": "VT finalized protocol reserve balances; thBILL reported USDC/share; stablecoins assumed par",
     "off_chain_backing_implied_usd": 77754632.22477874,
-    "off_chain_backing_provenance": "inferred from on_chain_coverage_gap; NOT direct proof-of-reserves; covers gold-carry strategy + first-loss + any other off-chain backing components"
+    "off_chain_backing_provenance": "Arithmetic residual only; not direct reserve proof"
   },
   "backing_breakdown": [
     {
-      "label": "thUSD on Ethereum",
       "category": "supply",
-      "value": 137008128.393255,
-      "decimals": 6
+      "label": "thUSD on Ethereum",
+      "value": 137008128.393255
     },
     {
-      "label": "thUSD locked in OFT adapter (Eth)",
       "category": "lockbox",
+      "label": "thUSD locked in OFT adapter (Eth)",
       "value": 50049770.495309
     },
     {
-      "label": "thUSD on Arbitrum (OFT mirror)",
       "category": "bridged",
-      "value": 135826.098167,
-      "note": null
+      "label": "thUSD on Arbitrum (OFT mirror)",
+      "value": 135826.098167
     },
     {
-      "label": "sthUSD on Ethereum",
       "category": "staking",
+      "label": "sthUSD on Ethereum",
       "value": 21487383.311126
     },
     {
-      "label": "thBILL at reserve Safe (@ NAV)",
       "category": "on_chain_reserve",
-      "value": 58441603.585150264,
-      "note": "face=55910908.149576, nav=1.045263"
+      "label": "thBILL at reserve Safe (@ NAV)",
+      "value": 58441603.58515026
     },
     {
-      "label": "USDT at reserve Safe",
       "category": "on_chain_reserve",
+      "label": "USDT at reserve Safe",
       "value": 418592.583326
     },
     {
-      "label": "USDC at reserve Safe",
       "category": "on_chain_reserve",
+      "label": "USDC at reserve Safe",
       "value": 393300.0
     },
     {
-      "label": "Off-chain backing (implied)",
       "category": "off_chain_inferred",
-      "value": 77754632.22477874,
-      "note": "Coverage-gap inference; not direct PoR. Includes gold-carry strategy, first-loss buffer, and any other off-chain components."
+      "label": "Off-chain backing (implied)",
+      "note": "Arithmetic residual, not proof",
+      "value": 77754632.22477874
     }
   ],
   "risk_flags": [
     {
       "severity": "critical",
-      "message": "On-chain coverage 43.25% below 70% floor \u2014 >30% of thUSD backing is now off-chain"
+      "message": "On-chain coverage 43.25% below 70% floor — >30% of thUSD backing is now off-chain"
     }
   ],
   "peg": {
@@ -83,7 +80,7 @@
     "headline_venue": "ethereum",
     "source": "geckoterminal_pools_volume_weighted",
     "market_price_self_referential": false,
-    "market_price_self_referential_basis": "The mark is a GeckoTerminal pool price; liquidity.exit_mark is a KyberSwap-routed sell ladder \u2014 a different apparatus, so it can contradict the mark. exit_mark.fair_value still borrows this mark, but only to size the rungs in tokens.",
+    "market_price_self_referential_basis": "The mark is a GeckoTerminal pool price; liquidity.exit_mark is a KyberSwap-routed sell ladder — a different apparatus, so it can contradict the mark. exit_mark.fair_value still borrows this mark, but only to size the rungs in tokens.",
     "sthusd_nav_integrity": {
       "share_price_quoted": 1.020395,
       "share_price_implied_from_assets": 1.0203951310266375,
@@ -113,7 +110,7 @@
       10000.0,
       50000.0
     ],
-    "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
+    "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
     "primary_threshold_bps": 200.0,
     "depth_50bps": {
       "threshold_bps": 50.0,
@@ -124,9 +121,9 @@
         10000.0,
         50000.0
       ],
-      "basis": "The 50bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
+      "basis": "The 50bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
     },
-    "total_2pct_depth_note": "Measured on ONE LEG \u2014 the Ethereum KyberSwap sell ladder into USDC (liquidity.exit_mark). Arbitrum is dust and Stable is not reachable by the aggregator, so this is not a cross-chain figure. \u26a0\ufe0f TVL is not depth: the swept TVL sits almost entirely in one ONE-SIDED Uniswap v4 pool that holds thUSD, not the USDC a seller receives \u2014 see exit_mark.quotes for the fill at each size.",
+    "total_2pct_depth_note": "Measured on ONE LEG — the Ethereum KyberSwap sell ladder into USDC (liquidity.exit_mark). Arbitrum is dust and Stable is not reachable by the aggregator, so this is not a cross-chain figure. ⚠️ TVL is not depth: the swept TVL sits almost entirely in one ONE-SIDED Uniswap v4 pool that holds thUSD, not the USDC a seller receives — see exit_mark.quotes for the fill at each size.",
     "exit_mark": {
       "source": "kyberswap",
       "chain": "ethereum",
@@ -186,7 +183,7 @@
         }
       },
       "status": "ok",
-      "slippage_bps_basis": "PRICE IMPACT against this venue's own smallest quoted rung, which EXCLUDES that rung's own spread \u2014 it is not the holder's all-in cost. The all-in figure is fill_ratio (output_usd / size). Impact is measured this way deliberately, so peg discount and source lag do not leak into it.",
+      "slippage_bps_basis": "PRICE IMPACT against this venue's own smallest quoted rung, which EXCLUDES that rung's own spread — it is not the holder's all-in cost. The all-in figure is fill_ratio (output_usd / size). Impact is measured this way deliberately, so peg discount and source lag do not leak into it.",
       "slippage_reference": {
         "basis": "venue_spot",
         "size_usd": 1000.0
@@ -210,7 +207,7 @@
           10000.0,
           50000.0
         ],
-        "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
+        "two_pct_depth_basis": "The 200bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
         "primary_threshold_bps": 200.0,
         "depth_50bps": {
           "threshold_bps": 50.0,
@@ -221,7 +218,7 @@
             10000.0,
             50000.0
           ],
-          "basis": "The 50bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
+          "basis": "The 50bps crossing is BRACKETED between $10,000 (clears) and $50,000 (1,372bps). Published figure is the last rung that cleared, so the true depth sits inside the bracket and above what is shown. Not interpolated -- rung spacing is too coarse to locate it and the curve is not linear across the gap. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. ⚠️ That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost — which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
         }
       }
     },
@@ -237,7 +234,7 @@
         "tvl_usd": 33669.83560000001,
         "volume_24h_usd": 0.0,
         "role": "oft_mirror_dust",
-        "note": "Arbitrum OFT-mirror dust only (~$30K, \u2248$0 volume). Headline peg is `dex_peg` (Ethereum-primary combined). Retained for back-compat."
+        "note": "Arbitrum OFT-mirror dust only (~$30K, ≈$0 volume). Headline peg is `dex_peg` (Ethereum-primary combined). Retained for back-compat."
       }
     ],
     "derived_score": null,
@@ -250,68 +247,65 @@
     "liquidity_score_age_hours": 7.93
   },
   "backing": {
-    "as_of": "2026-12-03T09:41:04Z",
+    "as_of": "2026-12-03T09:45:59+00:00",
     "collateral_ratio": null,
     "collateral_ratio_basis": "Deliberately null. Total backing is NOT OBSERVABLE: only the on-chain reserve Safe can be read, and >30% of supply is backed off-chain where this repo has no evidence at all. A ratio computed from the observable part would report 42.84% coverage as though it were the whole answer. Use backing.on_chain_coverage_pct, which measures what can actually be seen, and note it is a FRACTION.",
     "collateral_ratio_note": "Deliberately null. Total backing is not observable: only the on-chain reserve Safe can be read, and the remainder is off-chain and unverifiable here. Use on_chain_coverage_pct, which measures what can actually be seen.",
     "total_backing": null,
-    "on_chain_coverage_pct": 0.4324816115902314,
+    "on_chain_coverage_pct": 0.43248161159023135,
     "on_chain_coverage_pct_is_fraction": true,
-    "on_chain_coverage_display_pct": 43.2482,
+    "on_chain_coverage_display_pct": 43.248161159023134,
     "on_chain_reserves_usd": 59253496.16847626,
     "off_chain_backing_implied_usd": 77754632.22477874,
     "off_chain_backing_is_residual": true,
     "off_chain_backing_note": "RESIDUAL: circulating supply minus on-chain reserves. Ties by construction and is NOT evidence the off-chain backing exists. That >30% of supply lands here is the finding, not a reassurance.",
     "breakdown": [
       {
-        "label": "thUSD on Ethereum",
         "category": "supply",
-        "value": 137008128.393255,
-        "decimals": 6
+        "label": "thUSD on Ethereum",
+        "value": 137008128.393255
       },
       {
-        "label": "thUSD locked in OFT adapter (Eth)",
         "category": "lockbox",
+        "label": "thUSD locked in OFT adapter (Eth)",
         "value": 50049770.495309
       },
       {
-        "label": "thUSD on Arbitrum (OFT mirror)",
         "category": "bridged",
-        "value": 135826.098167,
-        "note": null
+        "label": "thUSD on Arbitrum (OFT mirror)",
+        "value": 135826.098167
       },
       {
-        "label": "sthUSD on Ethereum",
         "category": "staking",
+        "label": "sthUSD on Ethereum",
         "value": 21487383.311126
       },
       {
-        "label": "thBILL at reserve Safe (@ NAV)",
         "category": "on_chain_reserve",
-        "value": 58441603.585150264,
-        "note": "face=55910908.149576, nav=1.045263"
+        "label": "thBILL at reserve Safe (@ NAV)",
+        "value": 58441603.58515026
       },
       {
-        "label": "USDT at reserve Safe",
         "category": "on_chain_reserve",
+        "label": "USDT at reserve Safe",
         "value": 418592.583326
       },
       {
-        "label": "USDC at reserve Safe",
         "category": "on_chain_reserve",
+        "label": "USDC at reserve Safe",
         "value": 393300.0
       },
       {
-        "label": "Off-chain backing (implied)",
         "category": "off_chain_inferred",
-        "value": 77754632.22477874,
-        "note": "Coverage-gap inference; not direct PoR. Includes gold-carry strategy, first-loss buffer, and any other off-chain components."
+        "label": "Off-chain backing (implied)",
+        "note": "Arithmetic residual, not proof",
+        "value": 77754632.22477874
       }
     ],
     "provenance": {
       "backing": "off_chain_undisclosed",
-      "on_chain_coverage": "thbill_at_reserve_at_nav + usdt + usdc at thUSD reserve Safe (0xec417ccb6dd26868cca993a92f37217b1d4b3c2f)",
-      "off_chain_backing": "inferred from on_chain_coverage_gap; NOT direct proof-of-reserves; covers gold-carry strategy + first-loss + any other off-chain backing components"
+      "on_chain_coverage": "VT finalized protocol reserve balances; thBILL reported USDC/share; stablecoins assumed par",
+      "off_chain_backing": "Arithmetic residual only; not direct reserve proof"
     },
     "backing_score": 2.5,
     "backing_score_source": "risk-feed@2026-12-03T01:45:02Z",
@@ -329,7 +323,7 @@
         "link": "https://todayindefi.github.io/thbill-risk-info/",
         "link_type": "external",
         "circular": true,
-        "note": "\u26a0\ufe0f CIRCULAR: thUSD's on-chain reserve is thBILL, and thBILL's backing includes thUSD. The observable coverage is therefore denominated in an asset that is not independent of thUSD."
+        "note": "⚠️ CIRCULAR: thUSD's on-chain reserve is thBILL, and thBILL's backing includes thUSD. The observable coverage is therefore denominated in an asset that is not independent of thUSD."
       },
       {
         "name": "Off-chain backing (undisclosed)",
@@ -369,59 +363,54 @@
     "type": "rwa-stable",
     "tier1_supplies": {
       "chains": {
-        "ethereum": {
-          "thusd_supply": 137008128.393255,
-          "thusd_decimals": 6,
-          "sthusd_supply": 21487383.311126,
-          "sthusd_decimals": 6,
-          "errors": []
-        },
         "arbitrum": {
-          "thusd_supply": 135826.098167,
-          "thusd_decimals": 6,
-          "thusd_supply_unreliable": false,
+          "sthusd_decimals": 6.0,
           "sthusd_supply": 0.25,
-          "sthusd_decimals": 6,
-          "errors": []
+          "thusd_decimals": 6.0,
+          "thusd_supply": 135826.098167
+        },
+        "ethereum": {
+          "sthusd_decimals": 6.0,
+          "sthusd_supply": 21487383.311126,
+          "thusd_decimals": 6.0,
+          "thusd_supply": 137008128.393255
         },
         "stable": {
-          "thusd_supply": 49913944.397142,
-          "thusd_decimals": 6,
-          "thusd_supply_unreliable": false,
+          "sthusd_decimals": 6.0,
           "sthusd_supply": 0.25,
-          "sthusd_decimals": 6,
-          "errors": []
+          "thusd_decimals": 6.0,
+          "thusd_supply": 49913944.397142
         }
       },
-      "lockbox": {
-        "thusd_locked": 50049770.495309,
-        "sthusd_locked": 0.5
-      },
       "conservation": {
-        "thusd": {
-          "per_chain": {
-            "arbitrum": 135826.098167,
-            "stable": 49913944.397142
-          },
-          "dest_chain_supply_sum": 50049770.495309,
-          "eth_lockbox": 50049770.495309,
+        "sthusd": {
           "delta": 0.0,
           "delta_pct": 0.0,
-          "verified": true
-        },
-        "sthusd": {
+          "dest_chain_supply_sum": 0.5,
+          "eth_lockbox": 0.5,
           "per_chain": {
             "arbitrum": 0.25,
             "stable": 0.25
           },
-          "dest_chain_supply_sum": 0.5,
-          "eth_lockbox": 0.5,
+          "verified": true
+        },
+        "thusd": {
           "delta": 0.0,
           "delta_pct": 0.0,
+          "dest_chain_supply_sum": 50049770.495309,
+          "eth_lockbox": 50049770.495309,
+          "per_chain": {
+            "arbitrum": 135826.098167,
+            "stable": 49913944.397142
+          },
           "verified": true
         }
       },
-      "staking_ratio": 0.156833
+      "lockbox": {
+        "sthusd_locked": 0.5,
+        "thusd_locked": 50049770.495309
+      },
+      "staking_ratio": 0.15683290884355908
     },
     "on_chain_coverage": {
       "thusd_reserve_safe": "0xec417ccb6dd26868cca993a92f37217b1d4b3c2f",
@@ -431,22 +420,22 @@
       "thbill_nav_per_share": 1.045263,
       "on_chain_reserves_usd": 59253496.16847626,
       "thusd_supply_usd": 137008128.393255,
-      "on_chain_coverage_pct": 0.4324816115902314,
+      "on_chain_coverage_pct": 0.43248161159023135,
       "off_chain_backing_implied_usd": 77754632.22477874,
-      "on_chain_coverage_provenance": "thbill_at_reserve_at_nav + usdt + usdc at thUSD reserve Safe (0xec417ccb6dd26868cca993a92f37217b1d4b3c2f)",
-      "off_chain_backing_provenance": "inferred from on_chain_coverage_gap; NOT direct proof-of-reserves; covers gold-carry strategy + first-loss + any other off-chain backing components",
+      "on_chain_coverage_provenance": "VT finalized protocol reserve balances; thBILL reported USDC/share; stablecoins assumed par",
+      "off_chain_backing_provenance": "Arithmetic residual only; not direct reserve proof",
       "history_points": 2200
     },
     "tier2_peg_nav": {
       "sthusd_nav": {
         "share_price": 1.020395,
-        "share_price_implied_from_assets": 1.0203951310266375,
-        "total_assets_thusd": 21925621.309176,
+        "share_price_implied_from_assets": 1.0203957052840436,
+        "total_assets_thusd": 21925633.648465,
         "total_supply_sthusd": 21487383.311126,
-        "previous_share_price": 1.020389,
-        "previous_timestamp": "2026-12-03T08:39:56Z",
-        "regression": false,
-        "regression_bp": 0.0588,
+        "previous_share_price": null,
+        "previous_timestamp": null,
+        "regression": null,
+        "regression_bp": null,
         "error": null
       },
       "dex_peg": {
@@ -707,7 +696,7 @@
       },
       "arb_dex_peg": {
         "canonical_token": "0x9aa9aa0530a6af70ee7bc47cf1240100f514b065",
-        "secondary_note": "Arbitrum OFT-mirror dust only (~$30K, \u2248$0 volume). Headline peg is `dex_peg` (Ethereum-primary combined). Retained for back-compat.",
+        "secondary_note": "Arbitrum OFT-mirror dust only (~$30K, ≈$0 volume). Headline peg is `dex_peg` (Ethereum-primary combined). Retained for back-compat.",
         "anchor_note": "Phase-0 anchor of $1.00. Replace with NAV oracle if Theo discloses one.",
         "weighted_price_usd": 0.9913148785070763,
         "discount_bp_vs_one_dollar": 86.85,
@@ -928,7 +917,7 @@
       "sthusd_paused": false,
       "timelock_min_delay_seconds": 172800,
       "timelock_legacy_min_delay_seconds": 64800,
-      "scope": "\u26a0\ufe0f EVERY FIELD ABOVE IS ETHEREUM. They carried no chain qualifier and were read as the asset's guardrails; the Stable and Arbitrum posture at the SAME ADDRESSES is materially different \u2014 see by_chain. Stable holds 99.62% of bridged thUSD, so this is not a dust-chain caveat.",
+      "scope": "⚠️ EVERY FIELD ABOVE IS ETHEREUM. They carried no chain qualifier and were read as the asset's guardrails; the Stable and Arbitrum posture at the SAME ADDRESSES is materially different — see by_chain. Stable holds 99.62% of bridged thUSD, so this is not a dust-chain caveat.",
       "safe": {
         "threshold": 4,
         "owners": [
@@ -1004,7 +993,7 @@
           }
         }
       },
-      "by_chain_note": "\u26a0\ufe0f Same timelock address, same Safe address, opposite posture on Ethereum versus Stable and Arbitrum. A delay is only a floor if the Safe CANNOT change it \u2014 read safe_holds_timelock_default_admin beside every delay. \u26a0\ufe0f `timelock_legacy_min_delay_seconds` (64800) is a DIFFERENT CONTRACT (0x46a9ca32) that exists only on Ethereum and is genuinely historical there. Its value coincides with Arbitrum's LIVE delay on 0x2bb4b7e6 \u2014 a numeric coincidence between two unrelated contracts, and reading one as the other is the trap this block exists to close.",
+      "by_chain_note": "⚠️ Same timelock address, same Safe address, opposite posture on Ethereum versus Stable and Arbitrum. A delay is only a floor if the Safe CANNOT change it — read safe_holds_timelock_default_admin beside every delay. ⚠️ `timelock_legacy_min_delay_seconds` (64800) is a DIFFERENT CONTRACT (0x46a9ca32) that exists only on Ethereum and is genuinely historical there. Its value coincides with Arbitrum's LIVE delay on 0x2bb4b7e6 — a numeric coincidence between two unrelated contracts, and reading one as the other is the trap this block exists to close.",
       "ownership_deviations": [],
       "safe_deviation": null
     },
@@ -1671,6 +1660,52 @@
         "sthUSD_OFT_owner": "0xf5b0bf09acc504f0d470134f05fe776d1f90cae0"
       },
       "reserve_safe": "0xec417ccb6dd26868cca993a92f37217b1d4b3c2f"
+    },
+    "vaulttracker_native_qualification": {
+      "history_status": "released_coverage_and_NAV_histories_preserved_separately_final_delta_and_qualified_comparison_pending",
+      "qualifications": {
+        "bridge_context": "independent_per_chain_pins_not_atomic",
+        "control_event_flow_owner": "existing_specialists_retained",
+        "coverage_pct_unit": "fraction",
+        "executable_capacity": null,
+        "finality_basis": "RPC finalized tag plus end-hash check; no independent consensus assurance",
+        "off_chain_residual_is_proof": false,
+        "source_clock_warnings": {},
+        "staking_ratio_basis": "share_supply_over_thusd_supply",
+        "thbill_basis": "reported_USDC_per_share_not_cash",
+        "thbill_circular_dependency": true,
+        "thusd_reported_nav": null,
+        "total_recoverable_nav": null,
+        "usd_basis": "stablecoins_at_assumed_par_not_market_mark"
+      },
+      "source_clocks": {
+        "arbitrum": {
+          "block_hash": "0x55e015bc221cbb383a072b4b3b2d87147df96b9d3c8f7e1ef6b9c5515d26538b",
+          "block_number": 529727666,
+          "block_time": "2026-12-03T09:41:43+00:00",
+          "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+          "retrieved_at": "2026-12-03T10:00:09.747204+00:00"
+        },
+        "ethereum": {
+          "block_hash": "0x1beb8683e3be55d428b5b52f2837b6a895307959844e23d4e75b6e2f55c275f0",
+          "block_number": 26548805,
+          "block_time": "2026-12-03T09:45:59+00:00",
+          "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+          "retrieved_at": "2026-12-03T10:00:07.971490+00:00"
+        },
+        "stable": {
+          "block_hash": "0x806dd63ce9955fd90435353313afd146091b6833d881206809d45e8b5f789114",
+          "block_number": 49170520,
+          "block_time": "2026-12-03T10:00:07+00:00",
+          "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+          "retrieved_at": "2026-12-03T10:00:12.515373+00:00"
+        }
+      },
+      "supplemental": {
+        "minter_paused": false,
+        "sthusd_paused": false,
+        "sthusd_physical_thusd": 21927327.890644
+      }
     }
   },
   "issuer": {
@@ -1684,12 +1719,112 @@
     "issuer_score_age_hours": 7.93,
     "facts": [
       "Elite team and hardened admin chain; unlicensed, non-bankruptcy-remote Panama issuer holding ~57% of backing off-chain and unattested. [riskAnalyst assessment]",
-      "Issuer: Theo Network, Panama \u2014 unlicensed and NOT bankruptcy-remote. [riskAnalyst assessment]",
-      "Credentialed team (ex-Optiver / IMC) with an institutional partner stack \u2014 material because thUSD runs an ACTIVE basis trade rather than a passive wrapper. [riskAnalyst assessment]",
-      "Material off-chain disclosure gaps: ~57% of supply is backed by assets not observable on-chain; disclosure is via app.theo.xyz/transparency only. [riskAnalyst assessment; the on-chain share is measured here \u2014 see backing.on_chain_coverage_pct]",
-      "\u26a0\ufe0f Admin config DIFFERS BY CHAIN at the same contract addresses. Ethereum: 48h timelock, 4-of-6 Safe, the Safe's DEFAULT_ADMIN on the timelock revoked. Stable and Arbitrum: 18h timelock, 3-of-5 Safe, and the Safe STILL HOLDS DEFAULT_ADMIN on it \u2014 so 18h is a setting that Safe can change, not a floor. Stable carries 99.62% of bridged supply (51,416,246 thUSD) against Arbitrum's 0.38% (195,599), so the weaker configuration governs ~38% of supply-equivalent, not a rounding error. [verified on-chain \u2014 Ethereum, Stable and Arbitrum; see asset_specific.guardrails.by_chain]"
+      "Issuer: Theo Network, Panama — unlicensed and NOT bankruptcy-remote. [riskAnalyst assessment]",
+      "Credentialed team (ex-Optiver / IMC) with an institutional partner stack — material because thUSD runs an ACTIVE basis trade rather than a passive wrapper. [riskAnalyst assessment]",
+      "Material off-chain disclosure gaps: ~57% of supply is backed by assets not observable on-chain; disclosure is via app.theo.xyz/transparency only. [riskAnalyst assessment; the on-chain share is measured here — see backing.on_chain_coverage_pct]",
+      "⚠️ Admin config DIFFERS BY CHAIN at the same contract addresses. Ethereum: 48h timelock, 4-of-6 Safe, the Safe's DEFAULT_ADMIN on the timelock revoked. Stable and Arbitrum: 18h timelock, 3-of-5 Safe, and the Safe STILL HOLDS DEFAULT_ADMIN on it — so 18h is a setting that Safe can change, not a floor. Stable carries 99.62% of bridged supply (51,416,246 thUSD) against Arbitrum's 0.38% (195,599), so the weaker configuration governs ~38% of supply-equivalent, not a rounding error. [verified on-chain — Ethereum, Stable and Arbitrum; see asset_specific.guardrails.by_chain]"
     ],
     "facts_source": "riskAnalyst assets/thusd.md",
     "facts_note": "Editorial assessment of the issuing entity, not measurements from this feed. Two items are cross-checkable against fields published here and say so."
+  },
+  "native_source": {
+    "owner": "VaultTracker",
+    "generation_id": "d08e0c39ba1cfdd7e2151999deba89c3c7dcf08106b8bd2b920b10046ea219b1",
+    "source_clocks": {
+      "arbitrum": {
+        "block_hash": "0x55e015bc221cbb383a072b4b3b2d87147df96b9d3c8f7e1ef6b9c5515d26538b",
+        "block_number": 529727666,
+        "block_time": "2026-12-03T09:41:43+00:00",
+        "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+        "retrieved_at": "2026-12-03T10:00:09.747204+00:00"
+      },
+      "ethereum": {
+        "block_hash": "0x1beb8683e3be55d428b5b52f2837b6a895307959844e23d4e75b6e2f55c275f0",
+        "block_number": 26548805,
+        "block_time": "2026-12-03T09:45:59+00:00",
+        "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+        "retrieved_at": "2026-12-03T10:00:07.971490+00:00"
+      },
+      "stable": {
+        "block_hash": "0x806dd63ce9955fd90435353313afd146091b6833d881206809d45e8b5f789114",
+        "block_number": 49170520,
+        "block_time": "2026-12-03T10:00:07+00:00",
+        "finality_basis": "finalized_tag_and_end_hash_time_recheck",
+        "retrieved_at": "2026-12-03T10:00:12.515373+00:00"
+      }
+    },
+    "scope": "Basic native quantities and selected reserve book marks; not global assurance or executable capacity",
+    "coverage_status": "complete_basic_only",
+    "exact_decimal_values": {
+      "/patch//asset_specific/on_chain_coverage/off_chain_backing_implied_usd": "77754632.224778741512",
+      "/patch//asset_specific/on_chain_coverage/on_chain_coverage_pct": "0.432481611590231364390903617020847099585703220851424813891865852024153591546345917203114667",
+      "/patch//asset_specific/on_chain_coverage/on_chain_reserves_usd": "59253496.168476258488",
+      "/patch//asset_specific/on_chain_coverage/thbill_at_reserve": "55910908.149576",
+      "/patch//asset_specific/on_chain_coverage/thbill_nav_per_share": "1.045263",
+      "/patch//asset_specific/on_chain_coverage/thusd_supply_usd": "137008128.393255",
+      "/patch//asset_specific/on_chain_coverage/usdc_at_reserve": "393300",
+      "/patch//asset_specific/on_chain_coverage/usdt_at_reserve": "418592.583326",
+      "/patch//asset_specific/tier1_supplies/chains/arbitrum/sthusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/arbitrum/sthusd_supply": "0.25",
+      "/patch//asset_specific/tier1_supplies/chains/arbitrum/thusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/arbitrum/thusd_supply": "135826.098167",
+      "/patch//asset_specific/tier1_supplies/chains/ethereum/sthusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/ethereum/sthusd_supply": "21487383.311126",
+      "/patch//asset_specific/tier1_supplies/chains/ethereum/thusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/ethereum/thusd_supply": "137008128.393255",
+      "/patch//asset_specific/tier1_supplies/chains/stable/sthusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/stable/sthusd_supply": "0.25",
+      "/patch//asset_specific/tier1_supplies/chains/stable/thusd_decimals": "6",
+      "/patch//asset_specific/tier1_supplies/chains/stable/thusd_supply": "49913944.397142",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/delta": "0.00",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/delta_pct": "0.0",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/dest_chain_supply_sum": "0.50",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/eth_lockbox": "0.5",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/per_chain/arbitrum": "0.25",
+      "/patch//asset_specific/tier1_supplies/conservation/sthusd/per_chain/stable": "0.25",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/delta": "0.000000",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/delta_pct": "0",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/dest_chain_supply_sum": "50049770.495309",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/eth_lockbox": "50049770.495309",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/per_chain/arbitrum": "135826.098167",
+      "/patch//asset_specific/tier1_supplies/conservation/thusd/per_chain/stable": "49913944.397142",
+      "/patch//asset_specific/tier1_supplies/lockbox/sthusd_locked": "0.5",
+      "/patch//asset_specific/tier1_supplies/lockbox/thusd_locked": "50049770.495309",
+      "/patch//asset_specific/tier1_supplies/staking_ratio": "0.156832908843559080178996197395010392328148503459546285254084528418671546090428453574729220",
+      "/patch//asset_specific/tier2_peg_nav/sthusd_nav/share_price": "1.020395",
+      "/patch//asset_specific/tier2_peg_nav/sthusd_nav/share_price_implied_from_assets": "1.02039570528404346856928513806974968207673593448738990907716994426247365355723505572324401",
+      "/patch//asset_specific/tier2_peg_nav/sthusd_nav/total_assets_thusd": "21925633.648465",
+      "/patch//asset_specific/tier2_peg_nav/sthusd_nav/total_supply_sthusd": "21487383.311126",
+      "/patch//asset_specific/vaulttracker_native_qualification/supplemental/sthusd_physical_thusd": "21927327.890644",
+      "/patch//backing/breakdown/0/value": "137008128.393255",
+      "/patch//backing/breakdown/1/value": "50049770.495309",
+      "/patch//backing/breakdown/2/value": "135826.098167",
+      "/patch//backing/breakdown/3/value": "21487383.311126",
+      "/patch//backing/breakdown/4/value": "58441603.585150258488",
+      "/patch//backing/breakdown/5/value": "418592.583326",
+      "/patch//backing/breakdown/6/value": "393300",
+      "/patch//backing/breakdown/7/value": "77754632.224778741512",
+      "/patch//backing/off_chain_backing_implied_usd": "77754632.224778741512",
+      "/patch//backing/on_chain_coverage_display_pct": "43.24816115902313643909036170",
+      "/patch//backing/on_chain_coverage_pct": "0.432481611590231364390903617020847099585703220851424813891865852024153591546345917203114667",
+      "/patch//backing/on_chain_reserves_usd": "59253496.168476258488",
+      "/patch//backing_breakdown/0/value": "137008128.393255",
+      "/patch//backing_breakdown/1/value": "50049770.495309",
+      "/patch//backing_breakdown/2/value": "135826.098167",
+      "/patch//backing_breakdown/3/value": "21487383.311126",
+      "/patch//backing_breakdown/4/value": "58441603.585150258488",
+      "/patch//backing_breakdown/5/value": "418592.583326",
+      "/patch//backing_breakdown/6/value": "393300",
+      "/patch//backing_breakdown/7/value": "77754632.224778741512",
+      "/patch//summary/circulating_supply": "137008128.393255",
+      "/patch//summary/off_chain_backing_implied_usd": "77754632.224778741512",
+      "/patch//summary/on_chain_coverage_pct": "0.432481611590231364390903617020847099585703220851424813891865852024153591546345917203114667",
+      "/patch//summary/on_chain_reserves_usd": "59253496.168476258488",
+      "/patch//summary/staking_ratio": "0.156832908843559080178996197395010392328148503459546285254084528418671546090428453574729220",
+      "/patch//summary/sthusd_share_price": "1.020395",
+      "/patch//summary/sthusd_supply": "21487383.311126",
+      "/patch//summary/thusd_supply_usd": "137008128.393255",
+      "/patch//summary/total_supply": "137008128.393255"
+    }
   }
 }
