@@ -1,0 +1,124 @@
+{
+  "contract_version": 1,
+  "task_id": "theo-pair-bm-native-ui-handback-2026-12-03-v3",
+  "summary": "thUSD VT native ordinary end-to-end cutover and thBILL scoped UI/data repair checked on existingproduction routes; fullrisk/assurance/cashassessment not implied",
+  "owner": "backing-monitor",
+  "recipient": "riskAnalyst",
+  "state": "evidence_ready",
+  "authority": {
+    "max_stage": "production",
+    "reference": "Direct user approved thUSD hourlyVT collection/verifiedcutover/retirement and thBILL scopedTVLnullfix existingproduction+embed; no firstlaunch/gradechange"
+  },
+  "scope": [
+    {
+      "project": "theo",
+      "component": "thusd",
+      "chain_id": "eip155:1",
+      "identifiers": [
+        "0xa3fe5c7596024e6811e14f029937d5bd8ae485b3"
+      ]
+    },
+    {
+      "project": "theo",
+      "component": "thbill",
+      "chain_id": "eip155:1",
+      "identifiers": [
+        "0x5fa487bca6158c64046b2813623e20755091da0b"
+      ]
+    }
+  ],
+  "evidence_version": "v3-ordinary-checked",
+  "assessment_version": null,
+  "artifacts": [
+    {
+      "id": "thusd_native",
+      "path": "/home/danger/backing-monitor/specs/reviews/thusd-vaulttracker-migration-2026-12-03/native-production-receipt-v3.json",
+      "scope": {
+        "project": "theo",
+        "component": "thusd",
+        "chain_id": "eip155:1",
+        "identifiers": [
+          "0xa3fe5c7596024e6811e14f029937d5bd8ae485b3"
+        ]
+      },
+      "sha256": "350de7e06db71a08a234a36a6cb2d0bf067d153a8157cadd43f60fc3f43920bc",
+      "version": "v3-ordinary-checked",
+      "source_refs": [
+        "https://tidresearch.com/dashboards/?asset=thusd"
+      ],
+      "observed_at": "2026-12-03T10:43:35+00:00",
+      "retrieved_at": "2026-12-03T11:00:11.340926+00:00",
+      "clock_note": "Primaryfinancial clock is VT Ethereum block26548805; other chain/source/served clocks in receipt, never reset by assembly."
+    },
+    {
+      "id": "thbill_UI",
+      "path": "/home/danger/backing-monitor/specs/reviews/theo-pair-handback-2026-12-03/thbill-status-v2.json",
+      "scope": {
+        "project": "theo",
+        "component": "thbill",
+        "chain_id": "eip155:1",
+        "identifiers": [
+          "0x5fa487bca6158c64046b2813623e20755091da0b"
+        ]
+      },
+      "sha256": "3b4ab77653019b8701e58b562fc81210df97fe1211b05dc0e259969486a7dd7f",
+      "version": "v3-ordinary-checked",
+      "source_refs": [
+        "https://todayindefi.github.io/thbill-risk-info/",
+        "https://tidresearch.com/dashboards/thbill/"
+      ],
+      "observed_at": "2026-12-03T11:20:01.626772Z",
+      "retrieved_at": null,
+      "clock_note": "Ordinary source snapshot timestamp retained; actual canonical browser response hash verified. Exact browser response retrieval timestamp not retained, so null is explicit."
+    }
+  ],
+  "checks": [
+    {
+      "id": "evidence_acceptance",
+      "kind": "review",
+      "required": true,
+      "status": "accepted",
+      "reviewer": "backing-monitor",
+      "artifact": "thusd_native",
+      "note": "BM accepts scoped financialnative consumer/ordinary source/served and thBILLUI-data repair evidence; no RA assessment or fullsixaxis acceptance implied."
+    },
+    {
+      "id": "thusd_native_owner",
+      "kind": "json_equals",
+      "required": true,
+      "artifact": "thusd_native",
+      "pointer": "/native_owner",
+      "expected": "VaultTracker"
+    },
+    {
+      "id": "thbill_UI_cases",
+      "kind": "json_equals",
+      "required": true,
+      "artifact": "thbill_UI",
+      "pointer": "/UI_actual_served_cases",
+      "expected": 4
+    },
+    {
+      "id": "thbill_ordinary_verified",
+      "kind": "json_equals",
+      "required": true,
+      "artifact": "thbill_UI",
+      "pointer": "/ordinary_publish_verified",
+      "expected": true
+    }
+  ],
+  "gaps": [
+    {
+      "id": "primary_cash",
+      "description": "Native inventory/book previews and secondary quotes do not establish complete eligible funded primary/onward cash settlement",
+      "blocking": false,
+      "reopen_when": "Qualified exact public route/access/funding/fees/settlement evidence from designated owners"
+    },
+    {
+      "id": "current_issuer_and_assurance",
+      "description": "Existing Nov4 DA and Sep10 C&A baselines preserved; RA coordinating exact refreshed DA/SA including four assurance slots",
+      "blocking": false,
+      "reopen_when": "Accepted public normal owner exports; no parallel commission or score change byBM"
+    }
+  ]
+}
