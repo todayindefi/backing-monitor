@@ -64,6 +64,25 @@ class SyncTests(unittest.TestCase):
         self.assertIsNone(doc['summary']['total_supply'])
         self.assertFalse(doc['asset_specific']['vaulttracker_native_qualification']['qualifications']['current_native_observation_available'])
 
+    def test_prior_full_rows_reach_producer_when_current_source_rolls(self):
+        old = {'timestamp': 'old', 'exit_mark': {'output': 99}}
+        for name in self.view['history_files']:
+            self.view['history_files'][name] = [old]
+        self.run_sync(lambda **kw: self.view)
+        new = {'timestamp': 'new', 'exit_mark': {'output': 98}}
+        for name in subject.FILES[1:]:
+            (self.data / name).write_text(json.dumps([new]))
+        def producer(**kw):
+            for name in subject.FILES[1:]:
+                self.assertEqual(kw['previous_public_histories'][name], [old])
+                self.assertEqual(kw['existing_public_histories'][name], [new])
+            return {**self.view, 'history_files': {
+                name: kw['previous_public_histories'][name] + kw['existing_public_histories'][name]
+                for name in subject.FILES[1:]}}
+        self.run_sync(producer)
+        for name in subject.FILES[1:]:
+            self.assertEqual(json.loads((self.data / name).read_text()), [old, new])
+
     def test_file_group_rolls_back_on_partial_io_failure(self):
         before = {name: (self.data / name).read_bytes() for name in subject.FILES}
         original = subject.atomic

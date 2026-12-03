@@ -88,7 +88,9 @@ def sync(data_dir, state_dir, selector=None, now=None, reader=None):
             raise ValueError('Invalid selected VT source; no fallback')
         existing = {name: json.loads((data_dir / name).read_text())
                     for name in FILES[1:] if (data_dir / name).exists()}
-        view = (reader or read)(now=now, existing_public_histories=existing)
+        previous = {name: (cache or {}).get('files', {}).get(name, []) for name in FILES[1:]}
+        view = (reader or read)(now=now, existing_public_histories=existing,
+                               previous_public_histories=previous)
         projected = merge(base, view['financial_patch'], view['generation_id'])
         outputs = {FILES[0]: projected, **view['history_files']}
         if set(outputs) != set(FILES):

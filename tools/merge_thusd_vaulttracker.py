@@ -12,7 +12,8 @@ POLICY = Path(__file__).resolve().parents[1] / 'config/thusd_vaulttracker_fields
 POINTER = Path('/home/danger/VaultTracker/data/runtime/thusd-native-migration/normal/feed/current.json')
 
 
-def read(pointer=POINTER, now=None, client_factory=None, existing_public_histories=None):
+def read(pointer=POINTER, now=None, client_factory=None, existing_public_histories=None,
+         previous_public_histories=None):
     if client_factory is None:
         sys.path.insert(0, '/home/danger/VaultTracker/src')
         from vaulttracker.thusd_feed import TheoClient
@@ -26,7 +27,12 @@ def read(pointer=POINTER, now=None, client_factory=None, existing_public_histori
         raise ValueError('Invalid VT Theo native bundle')
     histories = result.get('normal_history_files')
     if existing_public_histories is not None:
-        from vaulttracker.thusd_feed import normal_history_files
+        from vaulttracker.thusd_feed import normal_history_files, merge_legacy_rows
+        if previous_public_histories:
+            existing_public_histories = {
+                name: merge_legacy_rows(previous_public_histories.get(name, []), rows)[0]
+                for name, rows in existing_public_histories.items()
+            }
         histories = normal_history_files(record, existing_public_histories=existing_public_histories)
     if (not isinstance(histories, dict)
             or set(histories) != {'thusd_nav_history.json', 'thusd_coverage_history.json'}
