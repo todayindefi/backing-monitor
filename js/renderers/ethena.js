@@ -227,18 +227,9 @@ var EthenaRenderer = {
             history.source === 'peg_tracker_history.json' && Array.isArray(history.entries)) {
             data.peg.history_ref = specific.type + '_peg_history.json';
             data.peg.history_field = 'peg_premium_discount_pct';
-            var latest = history.entries[history.entries.length - 1];
-            var sampledAt = latest && Date.parse(latest.timestamp);
-            if (data.peg.market_price == null && Number.isFinite(sampledAt) &&
-                sampledAt <= Date.now() && Number.isFinite(latest.peg_market_price) &&
-                latest.peg_market_price > 0 && Number.isFinite(latest.peg_theoretical_price) &&
-                latest.peg_theoretical_price > 0 && Number.isFinite(latest.peg_premium_discount_pct)) {
-                data.peg.market_price = latest.peg_market_price;
-                data.peg.market_price_as_of = latest.timestamp;
-                data.peg.premium_discount_pct = latest.peg_premium_discount_pct;
-                data.peg.sample_nav = latest.peg_theoretical_price;
-                data.peg.source = 'PegTracker market reference · sample ' + latest.timestamp + ' · indicative';
-            }
+            // History may be an oracle/index reference. Never promote it into a
+            // missing independently observed spot market price.
+            data.peg.history_price_series = history.price_series || null;
         }
 
 
@@ -428,7 +419,7 @@ var EthenaRenderer = {
         // backing ratio is USDe's coverage including the reserve fund" — was
         // hover-only beside a 102.64% Healthy 5/5 tile, which is exactly the
         // wrapper-shows-its-underlying's-number case.
-        html += anc('panel-peg', EthenaRenderer._renderPegPanel(data, slug));
+        html += anc('panel-peg', EthenaRenderer._renderPegPanel(data, slug) + EthenaRenderer._weeklyMarketContextHtml(data, slug));
         // ⚠️ AXIS 3, THE THIRD ONE THIS RENDERER HID WITHOUT REPLACING. The band
         // card said "≥$2.0M · vol n/a · exit leg undeclared" and the panel behind
         // it — floor semantics, the kyberswap ladder, the one-chain scope, and the
@@ -620,14 +611,16 @@ var EthenaRenderer = {
     _renderHeadlineCard: function(data, slug) {
         var s = data.summary;
         var specific = data.asset_specific || {};
-        var pausedState = s.paused ? 'critical' : 'ok';
-        var pausedLabel = s.paused ? 'PAUSED' : 'Active';
+        var pausedState = s.paused === true ? 'critical' : (s.paused === false ? 'ok' : 'unknown');
+        var pausedLabel = s.paused === true ? 'PAUSED' : (s.paused === false ? 'Active' : 'Pause status unavailable');
 
         var titleRow, metricsRow, sub;
 
         if (slug === 'usde') {
-            var covWithRf = (s.coverage_ratio_with_reserve_fund != null) ? s.coverage_ratio_with_reserve_fund * 100 : null;
-            var covBase = (s.coverage_ratio != null) ? s.coverage_ratio * 100 : null;
+            var backingMeta = (data.source_metadata || {}).backing || {};
+            var backingOk = backingMeta.source_kind !== 'issuer_reported' || backingMeta.fetch_status === 'ok';
+            var covWithRf = backingOk && Number.isFinite(s.coverage_ratio_with_reserve_fund) ? s.coverage_ratio_with_reserve_fund * 100 : null;
+            var covBase = backingOk && Number.isFinite(s.coverage_ratio) ? s.coverage_ratio * 100 : null;
             var covCls = covWithRf==null ? 'text-slate-500' : (covWithRf >= ETHENA_THRESHOLDS.coverage_floor ? 'text-green-600' : 'text-red-600');
             var peg = data.peg || {};
             var pegPct = peg.premium_discount_pct;
@@ -648,8 +641,8 @@ var EthenaRenderer = {
                     '<div><div class="text-xs text-slate-400 font-medium uppercase">Status</div>' +
                         '<div class="text-lg">' + EthenaRenderer._statusPill(pausedLabel, pausedState) + '</div></div>' +
                 '</div>';
-            sub = 'Total backing ' + (s.total_backing==null ? 'Unavailable' : EthenaRenderer._money(s.total_backing)) +
-                ' · Reserve Fund ' + (s.reserve_fund_usd==null ? 'Unavailable' : EthenaRenderer._money(s.reserve_fund_usd));
+            sub = 'Total backing ' + (!backingOk || s.total_backing==null ? 'Unavailable' : EthenaRenderer._money(s.total_backing)) +
+                ' · Reserve Fund ' + (!backingOk || s.reserve_fund_usd==null ? 'Unavailable' : EthenaRenderer._money(s.reserve_fund_usd));
         } else {
             // sUSDe — vault / NAV frame
             var vs = specific.vault_state || {};
@@ -670,7 +663,7 @@ var EthenaRenderer = {
                     '<div><div class="text-xs text-slate-400 font-medium uppercase">NAV / share</div>' +
                         '<div class="text-lg font-bold text-slate-800">' + (nav != null ? nav.toFixed(4) : '-') +
                         '<span class="text-xs text-slate-400 font-normal ml-1">USDe</span></div></div>' +
-                    '<div><div class="text-xs text-slate-400 font-medium uppercase">Market price</div>' +
+                    '<div><div class="text-xs text-slate-400 font-medium uppercase">Spot market price (USD)</div>' +
                         '<div class="text-lg font-bold ' + CommonRenderer.pegPctClass(discState) + '">$' + (mkt != null ? mkt.toFixed(4) : '-') + '</div>' +
                         '<div class="text-xs ' + CommonRenderer.pegPctClass(discState) + ' mt-0.5">' + CommonRenderer.pegPctText(disc) + ' vs sampled NAV</div></div>' +
                     '<div><div class="text-xs text-slate-400 font-medium uppercase">Status</div>' +
@@ -903,20 +896,45 @@ var EthenaRenderer = {
     // the file, the span, the downsample rule and the fact that the feed's own
     // declaration points elsewhere. A reader can see the choice; nothing is
     // silently substituted.
+    _weeklyMarketContextHtml: function(data, slug) {
+        var w = (data.asset_specific || {}).accepted_weekly_market_context;
+        var esc = CommonRenderer._escapeAttr.bind(CommonRenderer);
+        if (!w || w.status !== 'accepted_dated_public_context') return '<div class="panel" id="ethena-weekly-market"><div class="panel-title">USDe market context</div><p>Accepted dated USD market review unavailable. Tracker/oracle history is not substituted for spot prices.</p></div>';
+        var c = w.coingecko_usd_samples || {};
+        function price(v) { return Number.isFinite(v) ? v.toFixed(8) : 'Unavailable'; }
+        var h = '<div class="panel" id="ethena-weekly-market"><div class="panel-title">USDe · dated USD market sample review</div>' +
+            '<p class="text-sm mb-3">' + (slug === 'susde' ? 'Underlying USDe market evidence, not an sUSDe share price or share discount. ' : '') +
+            'A dated observation window, not a live ticker, continuous tick coverage or executable cash exit.</p>' +
+            '<div class="grid grid-cols-2 md:grid-cols-4 gap-3"><div>Latest USD sample<strong class="block">$' + price(c.latest) +
+            '</strong></div><div>Lowest USD sample<strong class="block">$' + price(c.low) +
+            '</strong></div><div>Highest USD sample<strong class="block">$' + price(c.high) +
+            '</strong></div><div>USD observations<strong class="block">' + esc(c.count == null ? 'Unavailable' : c.count) + '</strong></div></div>' +
+            '<p class="text-xs text-slate-500 dark:text-slate-300 mt-3">CoinGecko aggregate USD samples · ' + esc(c.first_at || 'Unavailable') + ' → ' + esc(c.last_at || 'Unavailable') +
+            ' · low sample ' + esc(c.low_at || 'Unavailable') + ' · review generated ' + esc(w.review_generated_at || 'Unavailable') +
+            ' · retrieved ' + esc(w.retrieved_at || 'Unavailable') + '. Hourly sampling can miss brief or venue-specific dislocations.</p>' +
+            '<details class="mt-3"><summary>Daily USD sample ranges and separate USDT venue candles</summary><div class="data-table-scroll"><table class="data-table" style="min-width:640px;white-space:nowrap"><thead><tr><th>UTC day</th><th>Lowest USD sample</th><th>Highest USD sample</th><th>Last USD sample</th></tr></thead><tbody>';
+        Object.keys(c.daily || {}).sort().forEach(function(day) { var d=c.daily[day]; h+='<tr><td>'+esc(day)+'</td><td>'+price(d.low)+'</td><td>'+price(d.high)+'</td><td>'+price(d.last)+'</td></tr>'; });
+        h+='</tbody></table></div><p class="text-sm mt-3">The following venue trades are USDT per USDe, not USD. No USDT/USD conversion or market-wide floor is inferred; the latest candle may be incomplete.</p><div class="data-table-scroll"><table class="data-table" style="min-width:640px;white-space:nowrap"><thead><tr><th>Venue series</th><th>Lowest USDT trade</th><th>UTC hour</th><th>Latest partial close (USDT)</th></tr></thead><tbody>';
+        Object.keys(w.venue_usdt_candles || {}).forEach(function(name) { var v=w.venue_usdt_candles[name]; h+='<tr><td>'+esc(name)+'</td><td>'+price(v.low)+'</td><td>'+esc(v.low_hour_at || 'Unavailable')+'</td><td>'+price(v.latest_close)+'</td></tr>'; });
+        h+='</tbody></table></div></details><p class="text-xs text-slate-500 dark:text-slate-300 mt-3">';
+        (w.source_refs || []).filter(function(u){return typeof u==='string' && /^https:\/\//.test(u);}).forEach(function(u,i){h+='<a class="underline" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Source '+(i+1)+'</a> ';});
+        return h+'</p></div>';
+    },
+
     _renderPegPanel: function(data, slug) {
         var peg = data.peg || {};
-        var fmtP = function(v) { return v != null ? v.toFixed(4) : '—'; };
+        var fmtP = function(v) { return Number.isFinite(v) ? v.toFixed(4) : 'Unavailable'; };
         var pct = peg.premium_discount_pct;
         var pctCls = (pct == null) ? '' :
             Math.abs(pct) >= 0.5 ? 'text-red-600' : Math.abs(pct) >= 0.1 ? 'text-amber-600' : 'text-green-600';
-        var navLabel = (slug === 'susde') ? 'NAV (USDe/share)' : 'NAV / theoretical';
+        var navLabel = (slug === 'susde') ? 'NAV (USDe/share; separate unit)' : 'Par / theoretical';
 
         return '<div class="panel">' +
-            '<div class="panel-title">7d Peg Performance ' +
-                '<span class="text-xs font-normal text-slate-500">(market vs ' +
+            '<div class="panel-title">7d Reference History ' +
+                '<span class="text-xs font-normal text-slate-500">(tracker reference vs ' +
                 (slug === 'susde' ? 'vault NAV' : 'par') + ')</span></div>' +
             '<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">' +
-                '<div><div class="text-xs text-slate-400 font-medium uppercase">Market price</div>' +
+                '<div><div class="text-xs text-slate-400 font-medium uppercase">Spot market price (USD)</div>' +
                     '<div class="text-lg font-bold font-mono">' + fmtP(peg.market_price) + '</div>' +
                     (peg.source ? '<div class="text-[11px] text-slate-400 mt-0.5">' +
                         CommonRenderer._escapeAttr(peg.source) + '</div>' : '') + '</div>' +
@@ -929,6 +947,7 @@ var EthenaRenderer = {
                     '<div class="text-lg font-bold font-mono" id="ethena-peg-points">—</div>' +
                     '<div class="text-[11px] text-slate-400 mt-0.5" id="ethena-peg-span"></div></div>' +
             '</div>' +
+            (slug === 'susde' ? '<p class="text-xs text-slate-500 dark:text-slate-300 mb-3">USD-per-share tracker references and USDe-per-share vault NAV have different units. A share discount requires a separately clocked USDe/USD basis; the chart alone does not establish it.</p>' : '') +
             '<div class="chart-container"><canvas id="ethena-peg-chart"></canvas></div>' +
             '<div class="text-[11px] text-slate-400 mt-2" id="ethena-peg-source" style="line-height:1.5;"></div>' +
         '</div>';
@@ -949,7 +968,7 @@ var EthenaRenderer = {
                 }) : [];
                 var cutoff = Date.now() - 7 * 24 * 3600 * 1000;
                 var entries = allEntries.filter(function(e) {
-                    var t = Date.parse(e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z');
+                    var t = Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(e.timestamp) ? e.timestamp : e.timestamp + 'Z');
                     return !isNaN(t) && t >= cutoff;
                 });
                 if (!ctx || typeof Chart === 'undefined' || entries.length < 2) {
@@ -959,7 +978,7 @@ var EthenaRenderer = {
                 }
                 EthenaRenderer._fillPegMeta(h, entries, allEntries.length, slug);
                 var labels = entries.map(function(e) {
-                    return new Date(e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z');
+                    return new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(e.timestamp) ? e.timestamp : e.timestamp + 'Z');
                 });
                 var mkt = entries.map(function(e) { return e.peg_market_price; });
                 var nav = entries.map(function(e) {
@@ -969,7 +988,7 @@ var EthenaRenderer = {
                 window._ethenaPegChart = new Chart(ctx, {
                     type: 'line',
                     data: { labels: labels, datasets: [
-                        { label: 'Market price', data: mkt, borderColor: '#3b82f6',
+                        { label: EthenaRenderer._historyPriceLabel(h), data: mkt, borderColor: '#3b82f6',
                           backgroundColor: 'transparent', fill: false, tension: 0.25,
                           pointRadius: 0, borderWidth: 2, spanGaps: false },
                         { label: (slug === 'susde' ? 'NAV (theoretical)' : 'Theoretical / par'),
@@ -1000,6 +1019,16 @@ var EthenaRenderer = {
     // The provenance line under the chart: which file, how many points, what the
     // downsample rule was, how many carry no theoretical, and ⚠️ that the feed's
     // own `history_ref` names a different (shorter, denser) series.
+    _historyPriceLabel: function(h) {
+        var m = h && h.price_series;
+        if (!m || !m.kind) return 'Tracker price reference · source classification unavailable';
+        var kind = m.kind === 'oracle' ? 'Oracle reference' :
+            (m.kind === 'market' ? 'Market reference' : 'Mixed or unclassified reference');
+        if (m.kind === 'mixed_or_unknown' && m.current_kind === 'oracle') kind = 'Tracker reference · current oracle, historical source versions unverified';
+        return kind + (m.provider ? ' · ' + m.provider : '') +
+            (m.quote_unit ? ' (' + m.quote_unit + ')' : '');
+    },
+
     _fillPegMeta: function(h, entries, total, slug) {
         var pts = document.getElementById('ethena-peg-points');
         var span = document.getElementById('ethena-peg-span');
@@ -1010,6 +1039,9 @@ var EthenaRenderer = {
         if (!src) return;
         var missing = h.points_missing_theoretical;
         src.innerHTML =
+            CommonRenderer._escapeAttr(EthenaRenderer._historyPriceLabel(h)) +
+            '. This retained tracker series is not an executable spot-price or cash-exit history. ' +
+            (h.price_series && h.price_series.source_clock_basis ? CommonRenderer._escapeAttr(h.price_series.source_clock_basis) + ' ' : '') +
             'Series: <span class="font-mono">' + CommonRenderer._escapeAttr(slug + '_peg_history.json') +
             '</span> · trailing 7d · ' + entries.length + ' of ' + total + ' retained readings' +
             (h.downsample ? ' · ' + CommonRenderer._escapeAttr(h.downsample) : '') +
@@ -1030,7 +1062,7 @@ var EthenaRenderer = {
                 var cutoff = Date.now() - 7 * 24 * 3600 * 1000;
                 var entries = allEntries.filter(function(e) {
                     var t = (e && e.timestamp)
-                        ? Date.parse(e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z') : NaN;
+                        ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(e.timestamp) ? e.timestamp : e.timestamp + 'Z') : NaN;
                     return !isNaN(t) && t >= cutoff;
                 });
                 var meta = document.getElementById('ethena-susde-nav-window');
@@ -1039,7 +1071,7 @@ var EthenaRenderer = {
                     return;
                 }
                 if (meta) meta.textContent = 'Requested last 7d — ' + entries.length + ' of ' + allEntries.length + ' retained readings; observed ' + entries[0].timestamp + ' → ' + entries[entries.length - 1].timestamp + '. ' + ((hist.source_breaks || []).length ? 'Source transition and acquisition gap retained; no missing observations reconstructed. ' : '');
-                var labels = entries.map(function(e) { return new Date(e.timestamp.endsWith('Z') ? e.timestamp : e.timestamp + 'Z'); });
+                var labels = entries.map(function(e) { return new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(e.timestamp) ? e.timestamp : e.timestamp + 'Z'); });
                 var navSeries = entries.map(function(e) { return (e.nav != null) ? e.nav : e.theoretical_price; });
                 var mktSeries = entries.map(function(e) { return e.market_price; });
 
@@ -1048,7 +1080,7 @@ var EthenaRenderer = {
                     type: 'line',
                     data: { labels: labels, datasets: [
                         { label: 'NAV (USDe/share)', data: navSeries, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.08)', fill: false, tension: 0.25, pointRadius: 0, borderWidth: 2 },
-                        { label: 'Market price', data: mktSeries, borderColor: '#3b82f6', backgroundColor: 'transparent', borderDash: [4, 3], tension: 0.25, pointRadius: 0, borderWidth: 2 }
+                        { label: 'Spot market price (separate source; unavailable values are gaps)', data: mktSeries, borderColor: '#3b82f6', backgroundColor: 'transparent', borderDash: [4, 3], tension: 0.25, pointRadius: 0, borderWidth: 2 }
                     ]},
                     options: {
                         responsive: true, maintainAspectRatio: false,
