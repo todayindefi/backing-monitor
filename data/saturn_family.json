@@ -1,50 +1,58 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-05T02:44:27Z",
-  "timestamp": "2026-12-05T02:44:27Z",
+  "as_of": "2026-12-05T03:44:27Z",
+  "timestamp": "2026-12-05T03:44:27Z",
   "issuer": "Saturn Labs",
   "risk_flags": [
     {
       "severity": "warning",
-      "message": "srUSDat junior TVL down 51.8% over ~7d ($841,630 \u2192 $405,391) \u2014 first-loss buffer shrinking"
+      "message": "srUSDat coverage ratio low: 114.19% (< 115%, approaching Strata floor 107.5%)"
+    },
+    {
+      "severity": "warning",
+      "message": "srUSDat junior buffer eroded: 12.42% of collateral (< 15%, baseline ~24%)"
+    },
+    {
+      "severity": "warning",
+      "message": "srUSDat junior TVL down 51.8% over ~7d ($841,591 \u2192 $405,654) \u2014 first-loss buffer shrinking"
     }
   ],
   "tranche_coverage": {
-    "as_of": "2026-12-05T02:44:27Z",
-    "susdat_nav": null,
-    "senior_tvl_usd": 2857364.0,
-    "junior_tvl_usd": 405391.0,
-    "collateral_usd": null,
-    "coverage_ratio": null,
-    "coverage_pct": null,
-    "junior_buffer_pct": null,
-    "srusdat_nav": null,
+    "as_of": "2026-12-05T03:44:27Z",
+    "susdat_nav": 0.93649,
+    "senior_tvl_usd": 2859706.63,
+    "junior_tvl_usd": 405653.51,
+    "collateral_usd": 3265377.36,
+    "coverage_ratio": 1.141857,
+    "coverage_pct": 114.1857,
+    "junior_buffer_pct": 12.4229,
+    "srusdat_nav": 1.04688,
     "strata_min_coverage_pct": 107.5,
-    "junior_tvl_drop_pct_7d": 51.83,
+    "junior_tvl_drop_pct_7d": 51.8,
     "senior": {
       "token": "srUSDat",
       "address": "0xfaa9a0e1db9e22ae3a20b2b58a68dc24d053d066",
       "decimals": 18,
-      "tvl_usd": 2857364.0,
-      "nav": null,
+      "tvl_usd": 2859706.63,
+      "nav": 1.04688,
       "asset_is_usdat": true,
-      "source": "defillama_fallback"
+      "source": "onchain"
     },
     "junior": {
       "token": "jrUSDat",
       "address": "0x011e55d2b28306458e37ca7e997c879bb25a455d",
       "decimals": 18,
-      "tvl_usd": 405391.0,
-      "nav": null,
+      "tvl_usd": 405653.51,
+      "nav": 0.223183,
       "asset_is_usdat": true,
-      "source": "defillama_fallback"
+      "source": "onchain"
     },
     "collateral": {
       "vault": "0xce7B00D1004d9ED22E702A6a7F5bBdcE7297B090",
       "token": "sUSDat",
-      "susdat_units": 3486934.746271,
-      "susdat_nav": null,
-      "value_usd": null
+      "susdat_units": 3486825.659056,
+      "susdat_nav": 0.93649,
+      "value_usd": 3265377.36
     },
     "thresholds": {
       "coverage_warn_pct": 115.0,
@@ -54,18 +62,13 @@
       "junior_tvl_lookback_days": 7
     },
     "defillama_crosscheck": {
-      "srusdat_tvl_usd": 2857364.0,
-      "jrusdat_tvl_usd": 405391.0,
+      "srusdat_tvl_usd": 2856204.0,
+      "jrusdat_tvl_usd": 405176.0,
       "srusdat_pool": "d0f93146-6936-4fac-841e-68178b5a59b2",
       "jrusdat_pool": "1f42963b-ff24-4563-acb7-0fd35e6ec45b",
-      "as_of": "2026-12-05T02:44:27Z"
+      "as_of": "2026-12-05T03:44:27Z"
     },
     "history": [
-      {
-        "ts": "2026-11-26T03:43:42Z",
-        "junior_tvl_usd": 800162.45,
-        "srusdat_nav": 1.044865
-      },
       {
         "ts": "2026-11-26T04:44:26Z",
         "junior_tvl_usd": 800124.18,
@@ -1140,6 +1143,11 @@
         "ts": "2026-12-05T02:44:27Z",
         "junior_tvl_usd": 405391.0,
         "srusdat_nav": null
+      },
+      {
+        "ts": "2026-12-05T03:44:27Z",
+        "junior_tvl_usd": 405653.51,
+        "srusdat_nav": 1.04688
       }
     ],
     "comment": "Senior=srUSDat, junior=jrUSDat (both ERC-4626 asset()=USDat). collateral_usd read independently from Strata vault sUSDat \u00d7 sUSDat NAV. coverage_ratio=collateral/senior; junior_buffer_pct=junior/collateral."
@@ -1189,24 +1197,24 @@
     "note": "All 3 control paths over USDat and sUSDat resolve to one authority (0xfD5782E3BFF366601da3973aE30C583dE4F08A67, timelock). These are NOT independent gates: the two layers of the stack share a single point of control, so they must not be counted as separate failures."
   },
   "totals": {
-    "usdat_supply_usd": 68777835.79,
-    "susdat_total_assets_usd": null,
-    "combined_aum_usd": null,
+    "usdat_supply_usd": 68695657.01,
+    "susdat_total_assets_usd": 31214597.34,
+    "combined_aum_usd": 96662497.04,
     "comment": "combined_aum excludes USDat held by sUSDat to avoid double-count: usdat_supply + susdat_total_assets - usdat_in_susdat"
   },
   "tokens": [
     {
       "slug": "usdat",
       "name": "USDat",
-      "supply_usd": 68777835.79,
+      "supply_usd": 68695657.01,
       "backing_ratio": 1.0
     },
     {
       "slug": "susdat",
       "name": "sUSDat",
-      "total_assets_usd": null,
-      "nav_per_share": null,
-      "buffer_ratio": null
+      "total_assets_usd": 31214597.34,
+      "nav_per_share": 0.93649,
+      "buffer_ratio": 0.104046
     }
   ],
   "accountable": {
@@ -1225,7 +1233,7 @@
         "status": "unreachable (gaierror)"
       }
     ],
-    "last_probe_ts": "2026-12-05T02:44:27Z"
+    "last_probe_ts": "2026-12-05T03:44:27Z"
   },
   "cross_reconciliation": {
     "usdat_in_susdat_vs_susdat_buffer": {
