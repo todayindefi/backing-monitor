@@ -3,13 +3,13 @@
   "asset": "USDai",
   "asset_slug": "usdai",
   "chain": "arbitrum",
-  "timestamp": "2026-12-06T00:45:54Z",
-  "as_of": "2026-12-06T00:45:54Z",
-  "block_number": 530616225,
+  "timestamp": "2026-12-06T01:46:20Z",
+  "as_of": "2026-12-06T01:46:20Z",
+  "block_number": 530630063,
   "summary": {
-    "supply_usd": 125350993.72,
+    "supply_usd": 125350160.48,
     "supply_by_chain": {
-      "arbitrum": 124669507.842,
+      "arbitrum": 124668674.59965,
       "base": 102382.850574,
       "ethereum": 5569.437557,
       "plasma": 573533.592803
@@ -17,16 +17,16 @@
     "supply_scope": "all_declared_chains",
     "supply_chains_unread": [],
     "supply_complete": true,
-    "pyusd_reserve_usd": 125451589.48,
-    "coverage_ratio": 1.0008025126,
+    "pyusd_reserve_usd": 125450756.24,
+    "coverage_ratio": 1.000802518,
     "coverage_basis": "all_chain_supply",
     "coverage_qualifier": "measured",
     "coverage_ratio_arbitrum_only": 1.006273,
-    "api_stablecoin_reserves_usd": 125451589.48,
+    "api_stablecoin_reserves_usd": 125450756.24,
     "api_divergence_pct": 0.0,
     "base_token": "0x46850aD61C2B7d64d08c9C754F45254596696984",
-    "peg_secondary_px": null,
-    "peg_deviation_pct": null,
+    "peg_secondary_px": 1.000912,
+    "peg_deviation_pct": 0.0912,
     "paused": false,
     "implementation": "0xe6Ee2cD3E4F2b3844689aA1Be176E4DfF744A6F9",
     "admin_slot": "0x2DDf39c731377adcfA7F2a056AC60a8a81aAdC3C"
@@ -43,28 +43,47 @@
       "reserve_token": "PYUSD",
       "reserve_token_address": "0x46850aD61C2B7d64d08c9C754F45254596696984",
       "reserve_held_by": "0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF",
-      "coverage_ratio": 1.0008025126,
+      "coverage_ratio": 1.000802518,
       "comment": "coverage = PYUSD.balanceOf(USDai) / sum(USDai.totalSupply()) across all four deployments; the reserve is global, so the denominator is too. See summary.supply_by_chain."
     },
     "secondary": {
       "source": "geckoterminal",
-      "price_usd": null,
-      "deviation_pct": null,
+      "price_usd": 1.000912,
+      "deviation_pct": 0.0912,
       "top_pools_scope": "geckoterminal_usdai_usdc_pairs_only",
       "top_pools_is_total_depth": false,
-      "top_pools": []
+      "top_pools": [
+        {
+          "address": "0x7ed679726c2ca365284ef264ac39ad549f968bd5bac2d13fd57de18ba29bd0cf",
+          "name": "USDai / USDC 0.3%",
+          "tvl_usd": 139147.54,
+          "vol_24h_usd": 0.0
+        },
+        {
+          "address": "0xba9ed8ae94c70ef9aa2cd1045ed473aaa405c6c7",
+          "name": "USDai / USDC",
+          "tvl_usd": 83613.53,
+          "vol_24h_usd": 211865.6
+        },
+        {
+          "address": "0xe7a1c0082bde738a2cd90cd569a577d2eef3ec53d9a0faf8702f309bb661e8e9",
+          "name": "USDai / USDC 0.01%",
+          "tvl_usd": 69293.59,
+          "vol_24h_usd": 0.0
+        }
+      ]
     },
     "slippage_tiers": {
       "usdai_to_usdc": {
         "1000": {
-          "output_token": 999.728609,
-          "output_usd": 999.73,
-          "slippage_bps": -2.71,
-          "gas_usd": "0.009528612151238992",
+          "output_token": 999.781315,
+          "output_usd": 999.78,
+          "slippage_bps": -2.19,
+          "gas_usd": "0.01019075229779417",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:16Z",
+          "quoted_at": "2026-12-06T01:45:41Z",
           "route_venues": [
             "uniswap-v4"
           ],
@@ -72,39 +91,53 @@
           "gated_legs": []
         },
         "10000": {
-          "output_token": 9995.067254,
-          "output_usd": 9995.07,
-          "slippage_bps": -4.93,
-          "gas_usd": "0.020926323640003668",
+          "output_token": 9995.586633,
+          "output_usd": 9995.59,
+          "slippage_bps": -4.41,
+          "gas_usd": "0.06882485577124593",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:17Z",
+          "quoted_at": "2026-12-06T01:45:41Z",
           "route_venues": [
+            "erc4626",
             "uniswap-v4",
-            "fluid-dex-t1"
+            "fluid-dex-t1",
+            "pmm-5/uniswapv3",
+            "uniswapv3",
+            "pmm-21/uniswapv3"
           ],
-          "route_includes_gated_venue": false,
-          "gated_legs": []
+          "route_includes_gated_venue": true,
+          "gated_legs": [
+            {
+              "venue": "sUSDai",
+              "reason": "ERC-7540 async redemption \u2014 the exit is a queue, not a swap. Entering it to leave USDai does not complete the exit.",
+              "pool": "0x0B2b2B2076d95dda7817e785989fE353fe955ef9",
+              "exchange": "erc4626"
+            }
+          ]
         },
         "100000": {
-          "output_token": 99884.186664,
-          "output_usd": 99884.19,
-          "slippage_bps": -11.58,
-          "gas_usd": "0.0957812578127616",
+          "output_token": 99886.874297,
+          "output_usd": 99886.87,
+          "slippage_bps": -11.31,
+          "gas_usd": "0.13464260333121175",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:17Z",
+          "quoted_at": "2026-12-06T01:45:42Z",
           "route_venues": [
             "uniswap-v4",
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
-            "woofi-v3/uniswapv3",
+            "pmm-13/uniswapv3",
+            "pmm-5/uniswapv3",
             "aero-cl",
-            "pmm-21/dodo-dpp"
+            "ekubo-v3",
+            "uniswap-v4-fairflow",
+            "metric-propamm/aero-cl",
+            "pmm-21/uniswapv3"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -117,21 +150,20 @@
           ]
         },
         "500000": {
-          "output_token": 499263.60373,
-          "output_usd": 499263.6,
-          "slippage_bps": -14.73,
-          "gas_usd": "0.08914623772836551",
+          "output_token": 499269.490757,
+          "output_usd": 499269.49,
+          "slippage_bps": -14.61,
+          "gas_usd": "0.0842470207861983",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:18Z",
+          "quoted_at": "2026-12-06T01:45:43Z",
           "route_venues": [
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
             "aero-cl",
-            "woofi-v3/aero-cl",
+            "woofi-v3/uniswapv3",
             "uniswap-v4",
             "uniswapv3"
           ],
@@ -146,23 +178,23 @@
           ]
         },
         "1000000": {
-          "output_token": 998281.606301,
-          "output_usd": 998281.61,
-          "slippage_bps": -17.18,
-          "gas_usd": "0.12829305792836632",
+          "output_token": 998301.890324,
+          "output_usd": 998301.89,
+          "slippage_bps": -16.98,
+          "gas_usd": "0.1306824511108675",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:19Z",
+          "quoted_at": "2026-12-06T01:45:43Z",
           "route_venues": [
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
             "aero-cl",
             "woofi-v3/aero-cl",
             "uniswap-v4",
-            "uniswapv3"
+            "uniswapv3",
+            "pmm-21/uniswapv3"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -175,23 +207,24 @@
           ]
         },
         "2000000": {
-          "output_token": 1995419.782294,
-          "output_usd": 1995419.78,
-          "slippage_bps": -22.9,
-          "gas_usd": "0.0767789968066005",
+          "output_token": 1995561.490993,
+          "output_usd": 1995561.49,
+          "slippage_bps": -22.19,
+          "gas_usd": "0.1306284973233886",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:20Z",
+          "quoted_at": "2026-12-06T01:45:44Z",
           "route_venues": [
             "erc4626",
             "fluid-dex-t1",
             "curve-stable-ng",
             "aero-cl",
-            "pmm-21/aero-cl",
-            "uniswap-v4",
+            "woofi-v3/aero-cl",
             "uniswapv3",
-            "pmm-2"
+            "uniswap-v4",
+            "pmm-21/aero-cl",
+            "pmm-2/aero-cl"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -227,13 +260,13 @@
     "issuer_score_source": "risk-feed@2026-12-05T01:45:03Z",
     "issuer_score_status": "ok",
     "issuer_score_generated_at": "2026-12-05T01:45:03Z",
-    "issuer_score_age_hours": 23.01,
+    "issuer_score_age_hours": 24.02,
     "attestation_age_days": null
   },
   "peg": {
-    "market_price": null,
+    "market_price": 1.000912,
     "nav": 1.0,
-    "premium_discount_pct": null,
+    "premium_discount_pct": 0.0912,
     "premium_discount_basis": "par",
     "source": "geckoterminal",
     "history_ref": "usdai_backing_history.json",
@@ -242,11 +275,11 @@
     "peg_mechanism_score_source": "risk-feed@2026-12-05T01:45:03Z",
     "peg_mechanism_score_status": "ok",
     "peg_mechanism_score_generated_at": "2026-12-05T01:45:03Z",
-    "peg_mechanism_score_age_hours": 23.01
+    "peg_mechanism_score_age_hours": 24.02
   },
   "liquidity": {
-    "as_of": "2026-12-06T00:45:54Z",
-    "total_tvl": 0,
+    "as_of": "2026-12-06T01:46:20Z",
+    "total_tvl": 292054.66,
     "total_2pct_depth": 2000000.0,
     "total_2pct_depth_is_floor": true,
     "two_pct_depth_status": "ladder_exhausted",
@@ -265,7 +298,7 @@
     },
     "total_2pct_depth_note": "Arbitrum ladder: A FLOOR, not a measurement. The deepest rung quoted ($2,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal), relative to notional. ALL-IN COST against notional: (output_usd - size) / size. Includes the venue's base spread, so it is not comparable rung-for-rung with a price-impact figure measured against a venue's own spot rung. Quote-output cost is pre-gas; aggregator route pricing/fees are reflected in output, but gas and unmeasured settlement costs are not deducted. Quotes are indicative and pre-gas; no fill or settlement is established. Quote clocks and source/size bases remain independent of the valuation block.",
     "total_tvl_basis": "GeckoTerminal listed-pool TVL on Arbitrum; enumeration may be incomplete. TVL is not executable depth or additive quote proceeds. Use the current ladder and its source clocks for route-size evidence.",
-    "volume_24h": null,
+    "volume_24h": 211865.6,
     "volume_24h_scope": "geckoterminal_usdai_usdc_pairs_only",
     "measured_chain": "arbitrum",
     "measured_venue": "kyberswap aggregator on arbitrum",
@@ -275,64 +308,78 @@
       "sell_into": "USDC",
       "quotes": {
         "1000": {
-          "output_token": 999.728609,
-          "output_usd": 999.73,
-          "slippage_bps": -2.71,
-          "gas_usd": "0.009528612151238992",
+          "output_token": 999.781315,
+          "output_usd": 999.78,
+          "slippage_bps": -2.19,
+          "gas_usd": "0.01019075229779417",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:16Z",
+          "quoted_at": "2026-12-06T01:45:41Z",
           "route_venues": [
             "uniswap-v4"
           ],
           "route_includes_gated_venue": false,
           "gated_legs": [],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:16Z",
+          "collector_completed_at": "2026-12-06T01:45:41Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.99973
+          "fill_ratio": 0.99978
         },
         "10000": {
-          "output_token": 9995.067254,
-          "output_usd": 9995.07,
-          "slippage_bps": -4.93,
-          "gas_usd": "0.020926323640003668",
+          "output_token": 9995.586633,
+          "output_usd": 9995.59,
+          "slippage_bps": -4.41,
+          "gas_usd": "0.06882485577124593",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:17Z",
+          "quoted_at": "2026-12-06T01:45:41Z",
           "route_venues": [
+            "erc4626",
             "uniswap-v4",
-            "fluid-dex-t1"
+            "fluid-dex-t1",
+            "pmm-5/uniswapv3",
+            "uniswapv3",
+            "pmm-21/uniswapv3"
           ],
-          "route_includes_gated_venue": false,
-          "gated_legs": [],
+          "route_includes_gated_venue": true,
+          "gated_legs": [
+            {
+              "venue": "sUSDai",
+              "reason": "ERC-7540 async redemption \u2014 the exit is a queue, not a swap. Entering it to leave USDai does not complete the exit.",
+              "pool": "0x0B2b2B2076d95dda7817e785989fE353fe955ef9",
+              "exchange": "erc4626"
+            }
+          ],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:17Z",
+          "collector_completed_at": "2026-12-06T01:45:41Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.999507
+          "fill_ratio": 0.999559
         },
         "100000": {
-          "output_token": 99884.186664,
-          "output_usd": 99884.19,
-          "slippage_bps": -11.58,
-          "gas_usd": "0.0957812578127616",
+          "output_token": 99886.874297,
+          "output_usd": 99886.87,
+          "slippage_bps": -11.31,
+          "gas_usd": "0.13464260333121175",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:17Z",
+          "quoted_at": "2026-12-06T01:45:42Z",
           "route_venues": [
             "uniswap-v4",
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
-            "woofi-v3/uniswapv3",
+            "pmm-13/uniswapv3",
+            "pmm-5/uniswapv3",
             "aero-cl",
-            "pmm-21/dodo-dpp"
+            "ekubo-v3",
+            "uniswap-v4-fairflow",
+            "metric-propamm/aero-cl",
+            "pmm-21/uniswapv3"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -344,27 +391,26 @@
             }
           ],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:17Z",
+          "collector_completed_at": "2026-12-06T01:45:42Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.998842
+          "fill_ratio": 0.998869
         },
         "500000": {
-          "output_token": 499263.60373,
-          "output_usd": 499263.6,
-          "slippage_bps": -14.73,
-          "gas_usd": "0.08914623772836551",
+          "output_token": 499269.490757,
+          "output_usd": 499269.49,
+          "slippage_bps": -14.61,
+          "gas_usd": "0.0842470207861983",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:18Z",
+          "quoted_at": "2026-12-06T01:45:43Z",
           "route_venues": [
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
             "aero-cl",
-            "woofi-v3/aero-cl",
+            "woofi-v3/uniswapv3",
             "uniswap-v4",
             "uniswapv3"
           ],
@@ -378,29 +424,29 @@
             }
           ],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:18Z",
+          "collector_completed_at": "2026-12-06T01:45:43Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.998527
+          "fill_ratio": 0.998539
         },
         "1000000": {
-          "output_token": 998281.606301,
-          "output_usd": 998281.61,
-          "slippage_bps": -17.18,
-          "gas_usd": "0.12829305792836632",
+          "output_token": 998301.890324,
+          "output_usd": 998301.89,
+          "slippage_bps": -16.98,
+          "gas_usd": "0.1306824511108675",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:19Z",
+          "quoted_at": "2026-12-06T01:45:43Z",
           "route_venues": [
             "fluid-dex-t1",
             "erc4626",
             "curve-stable-ng",
-            "pmm-21/aero-cl",
             "aero-cl",
             "woofi-v3/aero-cl",
             "uniswap-v4",
-            "uniswapv3"
+            "uniswapv3",
+            "pmm-21/uniswapv3"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -412,29 +458,30 @@
             }
           ],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:19Z",
+          "collector_completed_at": "2026-12-06T01:45:43Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.998282
+          "fill_ratio": 0.998302
         },
         "2000000": {
-          "output_token": 1995419.782294,
-          "output_usd": 1995419.78,
-          "slippage_bps": -22.9,
-          "gas_usd": "0.0767789968066005",
+          "output_token": 1995561.490993,
+          "output_usd": 1995561.49,
+          "slippage_bps": -22.19,
+          "gas_usd": "0.1306284973233886",
           "source": "kyberswap-aggregator",
           "chain": "arbitrum",
           "block_number": null,
-          "quoted_at": "2026-12-06T00:45:20Z",
+          "quoted_at": "2026-12-06T01:45:44Z",
           "route_venues": [
             "erc4626",
             "fluid-dex-t1",
             "curve-stable-ng",
             "aero-cl",
-            "pmm-21/aero-cl",
-            "uniswap-v4",
+            "woofi-v3/aero-cl",
             "uniswapv3",
-            "pmm-2"
+            "uniswap-v4",
+            "pmm-21/aero-cl",
+            "pmm-2/aero-cl"
           ],
           "route_includes_gated_venue": true,
           "gated_legs": [
@@ -446,10 +493,10 @@
             }
           ],
           "collector_requested_at": null,
-          "collector_completed_at": "2026-12-06T00:45:20Z",
+          "collector_completed_at": "2026-12-06T01:45:44Z",
           "provider_generated_at": null,
           "clock_semantics": "collector completion is not provider generation; missing historical request/receipt/block times remain unknown",
-          "fill_ratio": 0.99771
+          "fill_ratio": 0.997781
         }
       },
       "slippage_bps_basis": "SLIPPAGE CONVENTION: TOTAL over the fill (not marginal), relative to notional. ALL-IN COST against notional: (output_usd - size) / size. Includes the venue's base spread, so it is not comparable rung-for-rung with a price-impact figure measured against a venue's own spot rung. Quote-output cost is pre-gas; aggregator route pricing/fees are reflected in output, but gas and unmeasured settlement costs are not deducted.",
@@ -459,20 +506,20 @@
     "liquidity_score_source": "risk-feed@2026-12-05T01:45:03Z",
     "liquidity_score_status": "ok",
     "liquidity_score_generated_at": "2026-12-05T01:45:03Z",
-    "liquidity_score_age_hours": 23.01
+    "liquidity_score_age_hours": 24.02
   },
   "backing": {
-    "collateral_ratio": 100.080251,
+    "collateral_ratio": 100.080252,
     "collateral_ratio_basis": "PYUSD.balanceOf(USDai) / sum(USDai.totalSupply()) across arbitrum, base, ethereum and plasma. Two INDEPENDENT reads \u2014 a token balance against four separately-read supplies \u2014 so agreement is evidence, not construction. \u26a0\ufe0f Fully reserved 1:1 by design: 100% is the TARGET, not a floor being approached, and there is no cushion above par. Rate the drift below par, not the distance to 130. collateral_ratio_qualifier says whether every chain was read; a dropped chain can only shrink the denominator and OVERSTATE coverage.",
     "collateral_ratio_qualifier": "measured",
     "collateral_ratio_scale": "percent",
-    "total_backing": 125451589.48,
+    "total_backing": 125450756.24,
     "surplus_deficit": 100595.76,
     "surplus_deficit_basis": "PYUSD reserve minus USDai supply. Effectively ZERO \u2014 the mint is 1:1 against PYUSD, so any non-zero value is rounding, not a cushion. \u26a0\ufe0f The junior-capital question is MOOT BY ARITHMETIC rather than answered: a surplus of ~$0.01 has no room to contain anything, subordinated or otherwise. That is a measurement. Whether USD.AI's structure has a first-loss layer elsewhere is a separate question this feed does not measure and does not assert either way. The exposure here is coverage and mint authority, not surplus composition \u2014 see the governance flags.",
     "breakdown": [
       {
         "label": "PYUSD (Paxos)",
-        "value": 125451589.48,
+        "value": 125450756.24,
         "pct": 100.0,
         "tags": [],
         "detail": {
@@ -482,7 +529,7 @@
       }
     ],
     "supply_by_chain": {
-      "arbitrum": 124669507.842,
+      "arbitrum": 124668674.59965,
       "base": 102382.850574,
       "ethereum": 5569.437557,
       "plasma": 573533.592803
@@ -491,7 +538,7 @@
     "backing_score_source": "risk-feed@2026-12-05T01:45:03Z",
     "backing_score_status": "ok",
     "backing_score_generated_at": "2026-12-05T01:45:03Z",
-    "backing_score_age_hours": 23.01
+    "backing_score_age_hours": 24.02
   },
   "dependencies": {
     "upstream": [
