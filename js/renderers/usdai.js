@@ -317,7 +317,7 @@ var UsdaiRenderer = {
         var s = data.summary || {}, anc = UsdaiRenderer._anchor;
         mount('peg', UsdaiRenderer._renderMarketTiles(data) + UsdaiRenderer._renderPegChartPanel(data, slug) +
             (slug === 'susdai' ? UsdaiRenderer._details('Yield and share-price details', anc('panel-nav', UsdaiRenderer._renderSusdaiNav(specific, s))) : ''));
-        var backing = CommonRenderer.backingBasisPanelHtml(data) + UsdaiRenderer._renderFreshness(data) +
+        var backing = '<div class="panel" id="panel-current-credit-coverage"><div class="panel-title">Credit and exit coverage</div><p class="text-sm">Current coverage review loading. Fresh accounting alone does not establish loan performance or funded redemption.</p></div>' + CommonRenderer.backingBasisPanelHtml(data) + UsdaiRenderer._renderFreshness(data) +
             (slug === 'usdai' ? '<p class="text-sm text-slate-500">Supply perimeter: ' + UsdaiRenderer._esc(Object.keys(s.supply_by_chain || {}).join(', ') || s.supply_scope || 'not supplied') + '. Coverage is limited to the producer’s declared chains. Check historical row scope before comparing periods.</p>' : '') +
             (slug === 'usdai' ? '<div class="panel" id="panel-reserve-health"><div class="panel-title">Reserve backing and loan health are separate</div><p class="text-sm">The ratio below compares reported reserves with supply across the declared chains. It does not independently establish reserve quality, immediately available cash or redemption settlement.</p><p class="text-sm mt-2">Loan records and payment-evidence gaps are shown on the <a class="text-blue-500 hover:underline" href="?asset=susdai#panel-loan-evidence">sUSDai loan-health panel ↗</a>.</p></div>' + anc('panel-coverage', UsdaiRenderer._renderUsdaiCoverage(specific, s)) :
                 '<p class="text-sm text-slate-500">NAV accounting vault: no independent collateral ratio is established.</p>' + anc('panel-decomp', UsdaiRenderer._renderSusdaiDecomposition(specific, s)) + UsdaiRenderer._renderCreditEvidence(data)) +
@@ -345,6 +345,7 @@ var UsdaiRenderer = {
         UsdaiRenderer._loadFamily(slug, data);
         UsdaiRenderer._loadChainLiquidity(slug);
         if (slug === 'susdai') UsdaiRenderer._loadLoanEvidence();
+        UsdaiRenderer._loadCoverageReview();
         UsdaiRenderer._compactEvidence();
     },
 
@@ -404,6 +405,32 @@ var UsdaiRenderer = {
             '<tr><td>Funded DSRA and enforceable recovery coverage</td><td>Current loan-specific amounts not established here</td></tr>' +
             '</tbody></table></div><p class="text-xs text-slate-500 mt-2">Accounting snapshot: ' + UsdaiRenderer._esc(data.as_of || data.timestamp || 'unknown') +
             '. Missing credit/payment evidence is not a finding of missed payments or realized losses.</p></div>';
+    },
+
+    _loadCoverageReview: function() {
+        var target = document.getElementById('panel-current-credit-coverage');
+        if (!target) return;
+        fetch('data/usdai_coverage_review.json?nocache=' + Math.floor(Date.now()/60000))
+            .then(function(r) { if (!r.ok) throw new Error('Unavailable'); return r.json(); })
+            .then(function(d) { target.innerHTML = UsdaiRenderer._renderCoverageReview(d); })
+            .catch(function() { target.innerHTML = '<div class="panel-title">Coverage review unavailable</div><p>Fresh accounting does not establish current loan performance or funded redemption. The separate dated loan evidence remains below.</p>'; });
+    },
+
+    _renderCoverageReview: function(d) {
+        var e = UsdaiRenderer._esc;
+        if (!d || d.status === 'unavailable' || d.schema_version !== 'usdai-coverage-review/1' || JSON.stringify(d.chain_ids) !== '[42161,9745]' || !d.credit || !d.primary || !d.plasma || !d.oracle)
+            return '<div class="panel-title">Coverage review unavailable</div><p>Current credit and funded redemption are not established by accounting freshness.</p>';
+        var h = '<div class="panel-title">' + e(d.title) + '</div><p class="text-sm">' + e(d.summary) + '</p>' +
+            '<p class="text-xs mt-2">Targeted review ' + e(d.review_date) + '; this does not renew the underlying evidence dates.</p>' +
+            '<div class="mt-3 text-sm"><strong>Loan payments and arrears</strong><p>' + e(d.credit.text) + '</p><p>Retained loan book: ' + e(d.credit.retained_loan_book_observed_at) + '. New event metric: ' + e(d.credit.source_observed_at) + '.</p><p class="text-xs">' + e(d.credit.clock_warning) + '</p></div>' +
+            '<div class="mt-3 text-sm"><strong>Primary redemption funding</strong><p>' + e(d.primary.text) + '</p></div>' +
+            '<details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Dated Plasma secondary indications — fixed share sizes</summary><p class="text-sm mt-2">' + e(d.plasma.text) + '</p><div class="data-table-scroll"><table class="data-table"><thead><tr><th>sUSDai shares</th><th>USDT0 output, before gas</th><th>Local receipt UTC</th></tr></thead><tbody>';
+        (d.plasma.rows || []).forEach(function(r) { h += '<tr><td>' + e(r.shares) + '</td><td>' + e(r.usdt0) + '</td><td>' + e(r.received_at) + '</td></tr>'; });
+        h += '</tbody></table></div><p class="text-xs mt-2">' + e(d.plasma.clock_warning) + '</p></details>' +
+            '<details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Fluid oracle qualification</summary><p class="text-sm mt-2">' + e(d.oracle.text) + '</p></details>';
+        h += '<p class="text-xs mt-3">';
+        (d.sources || []).forEach(function(x) { if (/^https:\/\//.test(x.url)) h += '<a class="text-blue-600 dark:text-blue-400 underline mr-3" target="_blank" rel="noopener noreferrer" href="' + e(x.url) + '">' + e(x.label) + '</a>'; });
+        return h + '</p>';
     },
 
     _loadLoanEvidence: function() {
