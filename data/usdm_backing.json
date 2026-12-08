@@ -3,14 +3,14 @@
   "asset": "USDm",
   "asset_slug": "usdm",
   "chain": "monad",
-  "timestamp": "2026-12-08T19:49:31Z",
+  "timestamp": "2026-12-08T20:49:23Z",
   "summary": {
-    "total_supply": 15700302.0,
+    "total_supply": 15680256.61,
     "supply_unit": "USDm",
-    "total_backing": 15181265.09,
-    "collateral_ratio": 1.1015,
+    "total_backing": 15162194.8,
+    "collateral_ratio": 1.1,
     "collateral_ratio_scale": "ratio",
-    "surplus_deficit": 1398607.91,
+    "surplus_deficit": 1378259.77,
     "nav": 1.0,
     "paused": null,
     "collateral_ratio_basis": "System-wide measured-leg reserve / ALL Mento stablecoin debt. NOT USDm's own coverage. See backing.collateral_ratio for the rated figure and backing.alternatives for the other denominators.",
@@ -23,11 +23,11 @@
     },
     {
       "severity": "medium",
-      "message": "Measured stable-only coverage of all Mento debt is below 1.0x (now 0.817x, on-chain-corrected) \u2014 Reserve excluding CELO/ETH/stETH is below par on this narrower wallet scope; not a legal recovery estimate."
+      "message": "Measured stable-only coverage of all Mento debt is below 1.0x (now 0.815x, on-chain-corrected) \u2014 Reserve excluding CELO/ETH/stETH is below par on this narrower wallet scope; not a legal recovery estimate."
     },
     {
       "severity": "warning",
-      "message": "Unclassified Mento Reserve asset 'sfrxUSD' \u2014 the unclassified bucket holds $2,531,378 (16.6% of the reserve) and is EXCLUDED from stable-only coverage, so the rated backing ratio is understated by that amount. Classify it into USD/EUR/volatile rather than triaging it as a quality tier."
+      "message": "Unclassified Mento Reserve asset 'sfrxUSD' \u2014 the unclassified bucket holds $2,531,048 (16.6% of the reserve) and is EXCLUDED from stable-only coverage, so the rated backing ratio is understated by that amount. Classify it into USD/EUR/volatile rather than triaging it as a quality tier."
     },
     {
       "severity": "high",
@@ -44,12 +44,12 @@
     }
   ],
   "peg": {
-    "as_of": "2026-12-08T19:18:29Z",
-    "market_price_as_of": "2026-12-08T19:18:29.954977Z",
+    "as_of": "2026-12-08T20:18:23Z",
+    "market_price_as_of": "2026-12-08T20:18:23.251332Z",
     "market_price_as_of_basis": "Observation time of the Mento getAmountOut quote, carried on the peg-tracker snapshot entry this mark is read from. Dates the MARK, not this analyzer's run.",
-    "market_price": 1.00033,
+    "market_price": 0.9933500000000001,
     "nav": 1.0,
-    "premium_discount_pct": 0.032999999999994145,
+    "premium_discount_pct": -0.6649999999999934,
     "source": "mento_fpmm",
     "market_price_self_referential": true,
     "market_price_self_referential_basis": "Mento getAmountOut, the same venue and the same quote that liquidity.exit_mark uses as fair_value. Dated and external to THIS analyzer, but not independent of the venue being measured. A CoinGecko or routed aggregate mark would dissolve it; the Celo aggregate is a candidate but is a different chain's price and is not wired as a cross-check.",
@@ -61,17 +61,17 @@
     "peg_mechanism_score_source": "risk-feed@2026-12-08T01:45:03Z",
     "peg_mechanism_score_status": "ok",
     "peg_mechanism_score_generated_at": "2026-12-08T01:45:03Z",
-    "peg_mechanism_score_age_hours": 18.07
+    "peg_mechanism_score_age_hours": 19.07
   },
   "liquidity": {
-    "as_of": "2026-12-08T19:18:29Z",
+    "as_of": "2026-12-08T20:18:23Z",
     "total_tvl": null,
     "total_2pct_depth": null,
     "total_2pct_depth_note": "No executable ladder is quoted for USDm. Depth is unmeasured, not zero, and Mento pool balances are not substituted for it. TO ESTABLISH IT: DexTracker already exports an on-chain getAmountOut ladder for the Monad USDm/USDC FPMM (1k/10k/50k/100k), and this analyzer already reads it for the peg mark. The open question is not access but DEFINITION \u2014 an oracle-priced FPMM quote is flat across sizes by construction, so it measures the mint/redeem venue's willingness to quote rather than secondary-market depth, and publishing it as total_2pct_depth would compare unlike things against every other asset on the board.",
     "volume_24h": null,
     "exit_mark": {
       "source": "mento_getamountout",
-      "fair_value": 1.00033,
+      "fair_value": 0.9933500000000001,
       "fair_value_basis": "market",
       "quotes": {}
     },
@@ -105,29 +105,29 @@
     "liquidity_score_source": "risk-feed@2026-12-08T01:45:03Z",
     "liquidity_score_status": "ok",
     "liquidity_score_generated_at": "2026-12-08T01:45:03Z",
-    "liquidity_score_age_hours": 18.07
+    "liquidity_score_age_hours": 19.07
   },
   "backing": {
-    "as_of": "2026-12-08T19:49:31Z",
-    "collateral_ratio": 81.69,
+    "as_of": "2026-12-08T20:49:23Z",
+    "collateral_ratio": 81.53,
     "collateral_ratio_scale": "percent",
     "collateral_ratio_basis": "Stable-only reserve / all Mento stablecoin debt. Stable-only excludes CELO, native ETH and stETH; EUR stable assets retain FX risk. Measured scope uses Ethereum wallets and Monad ReserveV2, excluding LP collateral. The denominator is all Mento debt because the reserve backs every Mento stable jointly.",
-    "total_backing": 11258385.45,
-    "total_backing_gross": 15181265.09,
-    "surplus_deficit": -2524271.73,
+    "total_backing": 11237458.07,
+    "total_backing_gross": 15162194.8,
+    "surplus_deficit": -2546476.96,
     "surplus_deficit_basis": "Stable-only reserve minus all Mento stablecoin debt \u2014 the SAME basis as collateral_ratio, so B/(B - surplus_deficit) recovers it. The gross surplus includes volatile collateral and is published separately; see alternatives.gross_surplus_deficit_usd.",
     "alternatives": {
-      "gross_over_mento_debt_pct": 110.15,
-      "gross_over_usdm_supply_pct": 96.69,
-      "stable_only_over_mento_supply_pct": 62.25,
-      "gross_surplus_deficit_usd": 1398607.91,
+      "gross_over_mento_debt_pct": 110.0,
+      "gross_over_usdm_supply_pct": 96.7,
+      "stable_only_over_mento_supply_pct": 62.2,
+      "gross_surplus_deficit_usd": 1378259.77,
       "note": "Published so the rated figure is auditable against the ones not chosen. \u26a0\ufe0f reserve_to_supply_ratio* denominators are TOTAL MENTO stablecoin supply, not USDm's \u2014 the field names do not say so."
     },
     "volatile_bucket": {
-      "usd": 1391501.34,
-      "pct_of_reserve": 9.17,
+      "usd": 1393688.72,
+      "pct_of_reserve": 9.19,
       "composition": "CELO, native ETH and stETH",
-      "drawdown_to_par_pct": -81.41,
+      "drawdown_to_par_pct": -82.71,
       "drawdown_to_par_basis": "1 - (mento_debt - stable_only_reserve) / volatile_bucket: the haircut on the volatile bucket at which stable-only coverage reaches 100%. \u26a0\ufe0f Independent of which mark is headlined, which is what makes it the informative figure rather than either ratio.",
       "note": "Excluded from the rated ratio. Correlated with the issuer, so it is the part of the reserve least likely to be there in the scenario the backing score exists to warn about."
     },
@@ -135,7 +135,7 @@
     "backing_score_source": "risk-feed@2026-12-08T01:45:03Z",
     "backing_score_status": "ok",
     "backing_score_generated_at": "2026-12-08T01:45:03Z",
-    "backing_score_age_hours": 18.07
+    "backing_score_age_hours": 19.07
   },
   "dependencies": {
     "upstream": [
@@ -170,7 +170,7 @@
         "name": "Volatile bucket (largely CELO)",
         "metric": "9.2% of all-chain total reserve",
         "pct": 9.2,
-        "value": 1391501.34,
+        "value": 1393688.72,
         "source": "mento_api",
         "link": null,
         "link_type": "none",
@@ -307,14 +307,14 @@
       }
     },
     "ethereum_state": {
-      "reserve_on_chain_usd": 10068525.52,
+      "reserve_on_chain_usd": 10065752.93,
       "reserve_on_chain_stable_only_usd": 9578136.26,
-      "reserve_per_api_usd": 10063725.78,
+      "reserve_per_api_usd": 10067970.59,
       "correction_applied": true,
-      "correction_delta_usd": 4799.74,
+      "correction_delta_usd": -2217.66,
       "reserve_source_basis": "on-chain wallet balance sweep",
-      "api_vs_on_chain_delta_usd": 4799.74,
-      "api_vs_on_chain_delta_pct": 0.0005,
+      "api_vs_on_chain_delta_usd": -2217.66,
+      "api_vs_on_chain_delta_pct": -0.0002,
       "missing_from_api_symbols": [],
       "reserve_breakdown": {
         "USDC": {
@@ -355,7 +355,7 @@
         },
         "sUSDS": {
           "balance": 0.0,
-          "price_usd": 1.119087,
+          "price_usd": 1.119092,
           "usd_value": 0.0,
           "bucket": "usd_stable",
           "by_holder": {
@@ -379,8 +379,8 @@
         },
         "ETH": {
           "balance": 85.795891,
-          "price_usd": 1440.83183,
-          "usd_value": 123617.45,
+          "price_usd": 1432.685582,
+          "usd_value": 122918.54,
           "bucket": "volatile",
           "by_holder": {
             "v2_liquidity_reserve": 0.0,
@@ -403,8 +403,8 @@
         },
         "stETH": {
           "balance": 254.555597,
-          "price_usd": 1440.83183,
-          "usd_value": 366771.81,
+          "price_usd": 1432.685582,
+          "usd_value": 364698.13,
           "bucket": "volatile",
           "by_holder": {
             "v2_liquidity_reserve": 0.0,
@@ -418,11 +418,11 @@
         "USDC": 1.0,
         "USDT": 1.0,
         "AUSD": 1.0,
-        "sUSDS": 1.119087,
+        "sUSDS": 1.119092,
         "EUROP": 1.087,
-        "ETH": 1440.83183,
+        "ETH": 1432.685582,
         "EURC": 1.087,
-        "stETH": 1440.83183
+        "stETH": 1432.685582
       },
       "reserve_holders": {
         "v2_liquidity_reserve": "0x9380fA34Fd9e4Fd14c06305fd7B6199089eD4eb9",
@@ -432,53 +432,53 @@
       }
     },
     "celo_state": {
-      "usdm_supply": 13272547.72,
-      "reserve_debt": 9725249.8,
-      "reserve_held": 3476920.24,
+      "usdm_supply": 13252502.33,
+      "reserve_debt": 9724811.1,
+      "reserve_held": 3457313.55,
       "lost": 70377.68,
       "cdp_troves_active_count": null,
       "cdp_troves_collateral_usdm": null,
       "cdp_troves_debt_usd": null
     },
     "aggregate": {
-      "total_supply_usd": 15700302.0,
-      "total_reserve_usd": 15181265.09,
-      "total_reserve_usd_api": 15236608.3,
+      "total_supply_usd": 15680256.61,
+      "total_reserve_usd": 15162194.8,
+      "total_reserve_usd_api": 15224555.4,
       "reserve_source_basis": "on-chain sweep (ethereum) + on-chain ReserveV2 (monad) + API (other legs)",
       "correction_applied": true,
-      "correction_delta_usd": -55343.21,
-      "total_stablecoin_supply_usd": 18085551.19,
-      "total_stablecoin_debt_usd": 13782657.18,
-      "reserve_to_supply_ratio": 0.9669,
+      "correction_delta_usd": -62360.61,
+      "total_stablecoin_supply_usd": 18067340.4,
+      "total_stablecoin_debt_usd": 13783935.03,
+      "reserve_to_supply_ratio": 0.967,
       "reserve_to_supply_ratio_basis": "measured-leg gross reserve / USDm supply",
-      "stablecoin_aggregate_ratio": 1.1015,
+      "stablecoin_aggregate_ratio": 1.1,
       "stablecoin_aggregate_ratio_basis": "measured-leg gross reserve / all Mento stablecoin debt",
-      "total_reserve_usd_stable_bucket": 9309498.73,
-      "total_reserve_eur_stable_bucket": 1948886.72,
-      "total_reserve_volatile_bucket": 1391501.34,
-      "total_reserve_other_bucket": 2531378.31,
-      "total_reserve_stable_only_usd": 11258385.45,
-      "total_reserve_stable_only_usd_api": 11317222.75,
-      "stablecoin_aggregate_ratio_stable_only": 0.8169,
+      "total_reserve_usd_stable_bucket": 9288536.51,
+      "total_reserve_eur_stable_bucket": 1948921.56,
+      "total_reserve_volatile_bucket": 1393688.72,
+      "total_reserve_other_bucket": 2531048.0,
+      "total_reserve_stable_only_usd": 11237458.07,
+      "total_reserve_stable_only_usd_api": 11296831.88,
+      "stablecoin_aggregate_ratio_stable_only": 0.8153,
       "stablecoin_aggregate_ratio_stable_only_basis": "measured-leg stable-only reserve / all Mento stablecoin debt",
-      "reserve_to_supply_ratio_stable_only": 0.6225,
+      "reserve_to_supply_ratio_stable_only": 0.622,
       "reserve_to_supply_ratio_stable_only_basis": "measured-leg stable-only reserve / all Mento stablecoin supply",
       "custodian_breakdown": {
-        "hot_usd": 1005370.67,
-        "cold_usd": 13171206.29,
-        "ops_usd": 1060031.34
+        "hot_usd": 985344.89,
+        "cold_usd": 13199716.39,
+        "ops_usd": 1039494.13
       },
-      "total_reserve_usd_corrected": 15181265.09,
-      "total_reserve_stable_only_corrected": 11258385.45,
-      "stablecoin_aggregate_ratio_corrected": 1.1015,
-      "reserve_to_supply_ratio_corrected": 0.9669,
-      "stablecoin_aggregate_ratio_stable_only_corrected": 0.8169,
-      "reserve_to_supply_ratio_stable_only_corrected": 0.6225,
-      "total_reserve_usd_stable_bucket_corrected": 9309498.73,
-      "total_reserve_eur_stable_bucket_corrected": 1948886.72,
-      "total_reserve_volatile_bucket_corrected": 1391501.34,
-      "total_reserve_other_bucket_corrected": 2531378.31,
-      "total_reserve_stable_only_usd_corrected": 11258385.45,
+      "total_reserve_usd_corrected": 15162194.8,
+      "total_reserve_stable_only_corrected": 11237458.07,
+      "stablecoin_aggregate_ratio_corrected": 1.1,
+      "reserve_to_supply_ratio_corrected": 0.967,
+      "stablecoin_aggregate_ratio_stable_only_corrected": 0.8153,
+      "reserve_to_supply_ratio_stable_only_corrected": 0.622,
+      "total_reserve_usd_stable_bucket_corrected": 9288536.51,
+      "total_reserve_eur_stable_bucket_corrected": 1948921.56,
+      "total_reserve_volatile_bucket_corrected": 1393688.72,
+      "total_reserve_other_bucket_corrected": 2531048.0,
+      "total_reserve_stable_only_usd_corrected": 11237458.07,
       "custodian_breakdown_corrected": {
         "hot_usd": null,
         "cold_usd": null,
@@ -530,6 +530,6 @@
     "issuer_score_source": "risk-feed@2026-12-08T01:45:03Z",
     "issuer_score_status": "ok",
     "issuer_score_generated_at": "2026-12-08T01:45:03Z",
-    "issuer_score_age_hours": 18.07
+    "issuer_score_age_hours": 19.07
   }
 }
