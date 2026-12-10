@@ -21,10 +21,10 @@ var WeethRenderer = {
         };
         var sourceTime=((b.deployments || [])[0] || {}).measured_at;
         slot('axis-peg-body',panel('ETH-denominated price and reference',f.metrics([
-            ['Market oracle',p.market_price,'ETH / weETH',8],['Contract conversion',p.nav,'eETH / weETH',8],['Reported deviation',p.premium_discount_pct,'%',5]])+
+            ['Oracle reference',p.market_price,'ETH / weETH',8],['Contract conversion',p.nav,'eETH / weETH',8],['Oracle / claim comparison',p.premium_discount_pct,'%',5]])+
             note('Contract rate is an eETH claim; comparing it with the ETH oracle assumes eETH tracks ETH. Neither is a cash guarantee.')+
             details('Price sources and independent clocks',note(p.nav_source || 'Rate source unavailable')+note('Rate: '+p.nav_as_of)+note(p.market_price_source || 'Market source unavailable')+note('Oracle updated: '+p.market_price_as_of)+note(p.nav_basis || '')))+
-            panel('Price history · trailing 7 days', '<div class="fxsave-price-chart-wrap"><canvas id="weeth-price-chart" aria-label="ETH-unit weETH market price and eETH reference"></canvas></div>'+note((freshness.history === 'last_good' ? 'Last-good chart history retained. New per-point oracle or quote clocks were unavailable. ' : '')+
+            panel('Price history · trailing 7 days', '<div class="fxsave-price-chart-wrap"><canvas id="weeth-price-chart" aria-label="weETH ETH oracle reference and eETH contract rate"></canvas></div>'+note((freshness.history === 'last_good' ? 'Last-good chart history retained. New per-point oracle or quote clocks were unavailable. ' : '')+
                 'Original producer clocks retained. ETH units, not dollar prices; gaps are not interpolated.')));
         slot('backing-extra-panels',panel('Share claim accounting · Ethereum',f.metrics([
             ['Share supply',b.total_supply,'weETH shares',2],['Represented claim',b.total_assets,'eETH claim units',2],['eETH pool token supply',b.eeth_total_supply,'eETH',2],['Wrapped share of eETH units',b.wrapped_share_pct,'%',3]])+
@@ -88,7 +88,7 @@ var WeethRenderer = {
         if(window._weethPriceChart)window._weethPriceChart.destroy();
         var dark=document.body.classList.contains('dark'),ink=dark?'#cbd5e1':'#475569';
         window._weethPriceChart=new Chart(canvas,{type:'line',data:{labels:rows.map(function(r){return r.timestamp.slice(5,10);}),datasets:[
-            {label:'Market oracle · ETH/weETH',data:rows.map(function(r){return r.peg_market_price;}),borderColor:'#6366f1',pointRadius:1,spanGaps:false},
+            {label:'Oracle reference · ETH/weETH',data:rows.map(function(r){return r.peg_market_price;}),borderColor:'#6366f1',pointRadius:1,spanGaps:false},
             {label:'Contract claim · eETH/weETH',data:rows.map(function(r){return r.peg_theoretical_price;}),borderColor:ink,borderDash:[6,4],pointRadius:1,spanGaps:false}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{ticks:{color:ink,maxTicksLimit:4}},y:{title:{display:true,text:'ETH reference units / share',color:ink},ticks:{color:ink}}},plugins:{legend:{labels:{color:ink}}}}});
     }
 };
