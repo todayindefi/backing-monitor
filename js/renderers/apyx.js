@@ -275,8 +275,8 @@ var ApyxRenderer = {
             '(reserves − inventory) / (supply − inventory) = <strong>' + netted.toFixed(4) + '%</strong>. ' +
             'Gross reserves / gross supply = <strong>' + gross.toFixed(4) + '%</strong>. ' +
             'Netted denominator: ' + CommonRenderer.formatCurrencyExact(supply - inventory) + '. ' +
-            'Removing protocol-owned liquidity as well reproduces the published ratio: <strong>' + publishedBasis.toFixed(4) +
-            '%</strong>. Reserve marks do not establish available cash. ' +
+            'After also removing protocol-owned liquidity, the same-issuer arithmetic gives <strong>' + publishedBasis.toFixed(4) +
+            '%</strong>. This is arithmetic from the same issuer inputs, not independent reserve or custody verification. Reserve marks do not establish available cash. ' +
             (residual == null ? 'Attested ratio unavailable.' : 'Attested minus reconstructed ratio: ' + residual.toFixed(5) + ' percentage points' + (Math.abs(residual) > 0.01 ? ' — source disagreement unresolved.' : '.')) +
             (slug === 'apyusd' ? ' The wrapper’s 100% share-accounting ratio is definitional, not independent solvency evidence; reserve coverage inherits apxUSD.' : '') +
             '</div>';

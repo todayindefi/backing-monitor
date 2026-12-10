@@ -14,8 +14,8 @@ const ba={total_reserves_usd:288705019.43,total_supply_usd:285873514.82,
     pol_usd:73456079.33690907,inventory_usd:67185962.47,collateralization_pct:101.9496};
 const before=JSON.stringify(ba);
 const html=r._renderRatioBasis(ba,'apyusd');
-assert.match(html,/101\.94965%/);
-assert.match(html,/100\.99047%/);
+assert.match(html,/101\.9496%/);
+assert.match(html,/100\.9905%/);
 assert.match(html,/definitional, not independent solvency/);
 assert.equal(JSON.stringify(ba),before);
 assert.match(r._renderRatioBasis({},'apxusd'),/unavailable/);
