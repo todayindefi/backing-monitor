@@ -175,13 +175,47 @@ def update_save(snapshot, history, source, nav_doc, rate_doc, returns, manifest)
     return len(usd)
 
 
+def validate_fxsp_history_policy(policy):
+    # The additional native-NAV performance metadata does not replace BM history.
+    require(policy.get('path') is None, 'fxSP history must not replace consumer history')
+    coverage = policy.get('coverage')
+    if coverage == 'snapshot_only_keep_consumer_history':
+        require(policy.get('native_usd_nav_history') is None, 'Unexpected legacy fxSP history extension')
+        return
+    require(coverage == 'pinned_USD_NAV_performance_separate_from_income', 'fxSP history policy changed')
+    history = policy.get('native_usd_nav_history') or {}
+    require(history.get('schema_version') == 'fxsp-native-usd-nav-history/1'
+            and history.get('vault_id') == 'eip155:1:' + SP
+            and history.get('units') == 'USD/fxSP', 'Wrong fxSP NAV history scope')
+    require(history.get('continuous_income_coverage') is False
+            and 'total_income_apr' in history and history['total_income_apr'] is None
+            and 'forward_income_apr' in history and history['forward_income_apr'] is None,
+            'fxSP NAV performance is not income')
+    digest = history.get('source_release_sha256', '')
+    require(len(digest) == 64 and all(c in '0123456789abcdef' for c in digest), 'Invalid fxSP history source hash')
+    rows = history.get('observations')
+    require(isinstance(rows, list) and 0 < len(rows) <= 10000, 'Invalid fxSP NAV history population')
+    seen = {}
+    for row in rows:
+        require(row.get('chain_id') == 1 and row.get('token', '').lower() == SP
+                and row.get('units') == 'USD/fxSP' and row.get('scale_raw') == str(10**18)
+                and integer(row.get('nav_raw')) > 0, 'Wrong fxSP NAV observation units or identity')
+        block, block_hash = row.get('block_number'), row.get('block_hash', '')
+        require(isinstance(block, int) and block > 0 and len(block_hash) == 66
+                and block_hash.startswith('0x') and all(c in '0123456789abcdef' for c in block_hash[2:]),
+                'Invalid fxSP NAV observation pin')
+        require(instant(row.get('source_at')) <= instant(row.get('retrieved_at')), 'Invalid fxSP NAV observation clock')
+        value = (block_hash, row['nav_raw'], row['source_at'])
+        require(block not in seen or seen[block] == value, 'Conflicting fxSP NAV history pin')
+        seen[block] = value
+
+
 def intake(path, manifest_hash, output):
     manifest, docs = read_bundle(path, manifest_hash)
     feed = docs['feed/vaults.json']
     require(feed['schema_version'] == 'vault-index/1' and manifest['statuses'] == feed['statuses'],
             'Normalized index or status mismatch')
-    require(manifest['history']['fxSP']['path'] is None
-            and manifest['history']['fxSP']['coverage'] == 'snapshot_only_keep_consumer_history', 'fxSP history policy changed')
+    validate_fxsp_history_policy(manifest['history']['fxSP'])
     by_id = {r['vault_id']: r for r in feed['vaults']}
     statuses = {r['vault_id']: r for r in feed['statuses']}
     native_sp = docs['fxsp-native.json']
