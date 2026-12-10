@@ -162,6 +162,11 @@ var USDmRenderer = {
             });
         }
         var agg = specific.aggregate || {};
+        specific.reserve_classification_incomplete = ((data.backing || {}).classification_exclusion_diagnostic || {}).status === 'measured_scope_excludes_unclassified_identity_gap_not_solvency';
+        if (specific.reserve_classification_incomplete) {
+            data.backing.collateral_ratio = null;
+            data.backing.surplus_deficit = null;
+        }
         var stableOnlyAggRatio = agg.stablecoin_aggregate_ratio_stable_only;
         if (stableOnlyAggRatio != null) {
             s.collateral_ratio_alt = {
@@ -188,8 +193,8 @@ var USDmRenderer = {
         if (hasCorrected) {
             var apiGrossPct = (agg.total_reserve_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
             var correctedGrossPct = agg.stablecoin_aggregate_ratio_corrected * 100;
-            var apiStableOnlyPct = (agg.total_reserve_stable_only_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_stable_only_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
-            var correctedStableOnlyPct = (agg.stablecoin_aggregate_ratio_stable_only_corrected != null) ? agg.stablecoin_aggregate_ratio_stable_only_corrected * 100 : null;
+            var apiStableOnlyPct = (!specific.reserve_classification_incomplete && agg.total_reserve_stable_only_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_stable_only_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
+            var correctedStableOnlyPct = (!specific.reserve_classification_incomplete && agg.stablecoin_aggregate_ratio_stable_only_corrected != null) ? agg.stablecoin_aggregate_ratio_stable_only_corrected * 100 : null;
 
             // NOTE: we intentionally do NOT rewrite s.collateral_ratio with
             // the corrected value — the CR History chart's series is built
@@ -332,7 +337,7 @@ var USDmRenderer = {
 
         var html = USDmRenderer._renderModelQualification(data);
         html += USDmRenderer._renderHeadlineCard(specific, data.summary);
-        html += USDmRenderer._renderReserveBuckets(specific.aggregate || {});
+        html += USDmRenderer._renderReserveBuckets(specific.aggregate || {}, specific.reserve_classification_incomplete);
         html += USDmRenderer._renderMonadReserveTable(specific.monad_state || {});
         html += USDmRenderer._renderSupplyDistribution(specific.monad_state || {});
 
@@ -400,8 +405,8 @@ var USDmRenderer = {
         var hasCorrected = (agg.stablecoin_aggregate_ratio_corrected != null);
         var apiGrossPct = (agg.total_reserve_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
         var correctedGrossPct = hasCorrected ? (agg.stablecoin_aggregate_ratio_corrected * 100) : null;
-        var apiStableOnlyPct = (agg.total_reserve_stable_only_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_stable_only_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
-        var correctedStableOnlyPct = (agg.stablecoin_aggregate_ratio_stable_only_corrected != null) ? (agg.stablecoin_aggregate_ratio_stable_only_corrected * 100) : null;
+        var apiStableOnlyPct = (!specific.reserve_classification_incomplete && agg.total_reserve_stable_only_usd_api != null && agg.total_stablecoin_debt_usd > 0) ? agg.total_reserve_stable_only_usd_api / agg.total_stablecoin_debt_usd * 100 : null;
+        var correctedStableOnlyPct = (!specific.reserve_classification_incomplete && agg.stablecoin_aggregate_ratio_stable_only_corrected != null) ? (agg.stablecoin_aggregate_ratio_stable_only_corrected * 100) : null;
         var apiRsrPct = (agg.total_reserve_usd_api != null && totalSupply > 0) ? agg.total_reserve_usd_api / totalSupply * 100 : null;
         var correctedRsrPct = (agg.reserve_to_supply_ratio_corrected != null) ? (agg.reserve_to_supply_ratio_corrected * 100) : null;
 
@@ -521,7 +526,7 @@ var USDmRenderer = {
     // under aggregate.*. Editorial goal: surface the volatile slice (CELO +
     // stETH) explicitly so "is the volatile counted as collateral?" is
     // answered at a glance.
-    _renderReserveBuckets: function(agg) {
+    _renderReserveBuckets: function(agg, classificationIncomplete) {
         // Prefer on-chain corrected bucket totals when the analyzer publishes
         // them. The corrected USD-stable bucket folds in AUSD held at the
         // Ethereum Ops Safe — absent from the Mento /reserve API headline.
@@ -543,7 +548,7 @@ var USDmRenderer = {
         var buckets = [
             { label: 'USD-stable',              value: usd,   color: '#22c55e', note: '' },
             { label: 'EUR-stable',              value: eur,   color: '#3b82f6', note: '' },
-            { label: 'Volatile (CELO + ETH + stETH)', value: vol,   color: '#f59e0b', note: 'Stripped from Stable-Only Coverage' },
+            { label: 'Volatile (CELO + ETH + stETH)', value: vol,   color: '#f59e0b', note: classificationIncomplete ? 'Volatile bucket; current coverage unavailable' : 'Excluded from classified stable-asset subset' },
             { label: 'Other',                   value: other, color: '#94a3b8', note: '' }
         ];
 
@@ -575,7 +580,7 @@ var USDmRenderer = {
 
         return '<div class="panel">' +
             '<div class="panel-title">Reserve Composition by Bucket' + titleSuffix + '</div>' +
-            '<div class="text-xs text-slate-500 mb-3">Mento Reserve totals ' + CommonRenderer.formatCurrencyExact(total) + '. The Volatile bucket (CELO + ETH + stETH) is the slice that pulls the headline Collateral Ratio above the Stable-Only Coverage figure.</div>' +
+            '<div class="text-xs text-slate-500 mb-3">Mento Reserve totals ' + CommonRenderer.formatCurrencyExact(total) + '. '+(classificationIncomplete ? 'Current stable-denominated coverage is unavailable because material collateral identity/classification is unresolved. Bucket totals do not supply a replacement ratio.' : 'The Volatile bucket (CELO + ETH + stETH) is separate from the classified stable-asset subset.')+'</div>' +
             '<div class="flex h-4 rounded overflow-hidden bg-slate-200 mb-3">' + bar + '</div>' +
             '<table class="data-table">' +
                 '<thead><tr>' +
