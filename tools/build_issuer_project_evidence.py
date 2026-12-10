@@ -36,7 +36,7 @@ def add_selected_staking(feed, policy):
     if row['component_slug']!=selection['component'] or row['exact_address'].lower()!=selection['address'].lower() or row['chain_id']!=selection['chain_id']:raise ValueError('Fact scope differs')
     if not row.get('source_urls') or any(not u.startswith('https://') for u in row['source_urls']):raise ValueError('Source missing')
     facts.append({k:row.get(k) for k in ['key','value','status','basis','as_of','checked','source_date','source_urls']})
-   profile.update(status='available_selected_fields',facts=facts,profile_checked=doc.get('profile_checked'),handback_checked=doc['documentary_checked'],coverage={'documentary_scope':{'state':'verified','meaning':'Four named sources only; no live control, cash, enforceability or complete news assurance.'}},limitations=['Original terms/event dates are separate from December 10 documentary checking.'])
+   profile.update(status='available_selected_fields',facts=facts,profile_checked=doc.get('profile_checked'),handback_checked=doc['documentary_checked'],coverage={'documentary_scope':{'state':'verified','meaning':selection.get('source_scope_description','Four named sources only; no live control, cash, enforceability or complete news assurance.')}},limitations=['Original terms/event dates are separate from December 10 documentary checking.'])
   except (OSError,ValueError,KeyError,TypeError):pass
 
 def build(pilot=None):
