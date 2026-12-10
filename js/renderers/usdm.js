@@ -307,6 +307,18 @@ var USDmRenderer = {
         if (stableOnlyAggRatio != null) {
             specific.chart_alt_dataset_label = 'Stable Only';
         }
+        if ((data.backing || {}).classification_exclusion_diagnostic) {
+            specific.chart_title = 'Historical source-scope ratios — current stable-denominated coverage unqualified';
+            specific.chart_dataset_label = 'Historical gross ratio · source scope';
+            specific.chart_alt_dataset_label = 'Historical classified subset · incomplete';
+        }
+    },
+
+    _renderModelQualification: function(data) {
+        var b=data.backing||{},q=b.classification_exclusion_diagnostic;
+        if(!q || q.status!=='measured_scope_excludes_unclassified_identity_gap_not_solvency')return '';
+        var e=CommonRenderer._escapeAttr;
+        return '<section class="panel" id="usdm-model-qualification"><div class="panel-title">Stable-denominated coverage unavailable — collateral identity unresolved</div><p class="text-sm">The material unclassified reserve row is excluded from the classified subset. That subset is not complete reserve coverage or a proven shortfall. Exact chain/token and representation binding remain unresolved; the Ethereum canonical profile does not establish another chain’s claim.</p><p class="text-sm mt-2">No conditional replacement ratio or extra gross assets are selected. Gross reserve / all Mento debt and gross reserve / full USDm supply retain different denominators. LP exclusions and the reserve-backed versus CDP debt split remain separate limitations.</p><details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Dated exclusion diagnostic — not the current coverage headline</summary><p class="text-sm mt-2">Classified subset '+CommonRenderer.formatCurrency(q.classified_subset_usd)+'; unresolved bucket '+CommonRenderer.formatCurrency(q.unclassified_bucket_usd)+'. Legacy subset ratio '+e(q.stable_only_over_all_mento_debt_pct)+'%, observation '+e(q.original_financial_as_of)+'. This is not a conservative loss estimate or a complete solvency ratio.</p></details></section>';
     },
 
     // ============================================================
@@ -318,7 +330,7 @@ var USDmRenderer = {
         var specific = data.asset_specific || {};
         if (specific.type !== 'fiat-stable-reserve-backed') return;
 
-        var html = '';
+        var html = USDmRenderer._renderModelQualification(data);
         html += USDmRenderer._renderHeadlineCard(specific, data.summary);
         html += USDmRenderer._renderReserveBuckets(specific.aggregate || {});
         html += USDmRenderer._renderMonadReserveTable(specific.monad_state || {});
