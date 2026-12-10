@@ -34,7 +34,25 @@ var ReUSDChainLadder = {
         if(s)text+='; Solana collection: '+(s.collection_started_at||'not supplied')+' to '+(s.collection_finished_at||'not supplied');
         return text+'; individual quote-generation and local receipt clocks remain separate';
     },
-    html: function(data) {
+    primaryState: function(data,now) {
+        var x=(((data||{}).liquidity||{}).primary_exit||{}).current_public_snapshot || (data||{})._reusd_primary_source_snapshot;
+        if(!this.accepts(data||{}) || !x || x.schema_version!=='reusd-current-public-primary-snapshot/1' || !x.subject || x.subject.chain_id!==1 || String(x.subject.token).toLowerCase()!=='0x5086bf358635b81d8c47c66d1c8b9e567db70c72')return null;
+        var r=x.reported||{},p=x.freshness_policy||{},source=x.source||{},t=now==null?Date.now():now;
+        if(!r.payout || r.payout.address!=='0x9d39a5de30e57443bff2a8307a4256c8797a3497' || r.payout.decimals!==18)return null;
+        var a=(t-Date.parse(source.block_time))/1000,b=(t-Date.parse(source.last_received_at))/1000;
+        function fresh(policy,block,receipt){return policy && policy.max_source_block_age_seconds===block && policy.max_retrieval_age_seconds===receipt && Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=0&&a<=block&&b<=receipt;}
+        return {source:source,reported:r,fundingCurrent:fresh(p.funding,1800,300),termsCurrent:fresh(p.terms,3600,900)};
+    },
+    primaryHtml: function(data,now) {
+        if(!this.accepts(data||{}))return '';
+        if(!((((data||{}).liquidity||{}).primary_exit||{}).current_public_snapshot) && !(data||{})._reusd_primary_source_snapshot)return '';
+        var s=this.primaryState(data,now),e=this.esc;
+        if(!s)return '<section class="panel" id="reusd-current-primary"><h3 class="panel-title">Primary redemption evidence unavailable</h3><p>Current payout funding, terms and eligible settlement are not established.</p></section>';
+        var r=s.reported,f=r.funding||{},physical=this.finite(f.physical_vault_susde_raw)?Number(f.physical_vault_susde_raw)/1e18:null;
+        return '<section class="panel" id="reusd-current-primary"><h3 class="panel-title">Ethereum primary redemption — independent source clocks</h3><p>The selected dated source reports payout in <strong>sUSDe, not USDC</strong>. A matured PT first produces reUSD; issuer redemption and onward cash are separate legs.</p><p class="re-ladder-warning">Funding: '+(s.fundingCurrent?'within source-age policy; shared inventory is not holder capacity':'current amount unavailable — dated funding observation expired or clock unqualified')+'. Terms: '+(s.termsCurrent?'within source-age policy':'current terms unavailable — dated view expired or clock unqualified')+'.</p><p>Source block '+e(s.source.block_number)+' · '+e(s.source.block_time)+'; retrieved '+e(s.source.last_received_at)+'. Page or export refresh does not renew those clocks.</p><details class="re-ladder-method"><summary>Dated public views — not executable cash capacity</summary><p>Reported physical vault inventory '+this.amount(physical,6)+' sUSDe. Reservations and accounting are not independent extra cash. Reported fee '+e(r.fee_bps)+' bps; paused '+e(r.paused)+'. These values retain the source date and are not relabelled current after expiry.</p><p>Daily budgets and total capacity are limits/accounting views, not funded owner exits. Holder eligibility, caller authorization, queue admission/timing and final USDC proceeds remain unverified. Historical completed payouts retain their original dates.</p></details></section>';
+    },
+    html: function(data) { return this.primaryHtml(data)+this._ladderHtml(data); },
+    _ladderHtml: function(data) {
         if(!this.accepts(data))return '';
         var l=data.liquidity||{},d=l.depth||{},chains=d.per_chain;
         if(!chains||typeof chains!=='object'||!Object.keys(chains).length)return '';
@@ -83,3 +101,16 @@ var ReUSDChainLadder = {
         return h;
     }
 };
+
+// The secondary ladder overlay owns its primary-route caveats. Keep the native
+// public snapshot in a separate consumer lane rather than replacing that overlay.
+(function(){
+    var original=CommonRenderer.mergeAxisOverlays;
+    CommonRenderer.mergeAxisOverlays=function(data){
+        var x=ReUSDChainLadder.accepts(data||{}) && (((data.liquidity||{}).primary_exit||{}).current_public_snapshot);
+        var snapshot=x?JSON.parse(JSON.stringify(x)):null;
+        var result=original.apply(this,arguments);
+        if(snapshot)data._reusd_primary_source_snapshot=snapshot;
+        return result;
+    };
+})();
