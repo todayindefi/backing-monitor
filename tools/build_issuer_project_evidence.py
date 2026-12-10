@@ -2,6 +2,7 @@
 import argparse,datetime,hashlib,json,pathlib,sqlite3,sys
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from issuer_component_projection import add_components
+from issuer_editorial_projection import add_editorials, public_editorial
 ROOT=pathlib.Path(__file__).resolve().parents[1];DB=pathlib.Path('/home/danger/DeFiAnalyst/db/projects.db');POLICY=ROOT/'config/issuer_project_publication.json'
 KEYS=['governing_law','dispute_mechanism','holder_rights','access_restriction','financial_audit','governance_path']
 def fingerprint(row):
@@ -20,6 +21,24 @@ def records(c,slug,keys=None):
   if group in seen:continue
   seen.add(group);chosen.append(x)
  return {'entities':entities,'facts':facts,'events':chosen[:5]+news[:3]}
+def add_selected_staking(feed, policy):
+ for selection in policy.get('reviewed_staking_components', []):
+  asset=selection['asset_slug']
+  profile={'project_slug':selection['project'],'component_slug':selection['component'],'name':asset,'status':'unavailable_selected_source','entities':[],'facts':[],'coverage':{},'limitations':['Selected exact documentary source unavailable; no family fallback.']}
+  feed.setdefault('component_profiles',{})[asset]=profile
+  try:
+   raw=pathlib.Path(selection['source_path']).read_bytes()
+   if hashlib.sha256(raw).hexdigest()!=selection['sha256']:raise ValueError('Changed source')
+   doc=json.loads(raw)
+   if (doc['canonical_project'],doc['component'],doc['chain_id'],doc['address'].lower())!=(selection['project'],selection['component'],selection['chain_id'],selection['address'].lower()):raise ValueError('Identity differs')
+   facts=[]
+   for row in doc['facts']:
+    if row['component_slug']!=selection['component'] or row['exact_address'].lower()!=selection['address'].lower() or row['chain_id']!=selection['chain_id']:raise ValueError('Fact scope differs')
+    if not row.get('source_urls') or any(not u.startswith('https://') for u in row['source_urls']):raise ValueError('Source missing')
+    facts.append({k:row.get(k) for k in ['key','value','status','basis','as_of','checked','source_date','source_urls']})
+   profile.update(status='available_selected_fields',facts=facts,profile_checked=doc.get('profile_checked'),handback_checked=doc['documentary_checked'],coverage={'documentary_scope':{'state':'verified','meaning':'Four named sources only; no live control, cash, enforceability or complete news assurance.'}},limitations=['Original terms/event dates are separate from December 10 documentary checking.'])
+  except (OSError,ValueError,KeyError,TypeError):pass
+
 def build(pilot=None):
  c=sqlite3.connect('file:'+str(DB)+'?mode=ro',uri=True);c.row_factory=sqlite3.Row
  if pilot:
@@ -67,6 +86,8 @@ def build(pilot=None):
   out['projects'][slug]=data
  c.close()
  add_components(out,policy)
+ add_selected_staking(out,policy)
+ add_editorials(out,policy)
  return out
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--review-pilot',nargs='+');args=a.parse_args()

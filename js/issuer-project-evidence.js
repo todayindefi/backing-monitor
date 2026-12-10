@@ -16,6 +16,48 @@ var IssuerProjectEvidence = {
         });
         return out.join(' · ');
     },
+    editorialHtml: function(profile) {
+        var e=this.esc,self=this,selection=profile.issuer_editorial_selection||{},p=profile.issuer_editorial;
+        var scope=p&&p.project_slug===selection.project&&p.component_slug===selection.component&&
+            p.chain===selection.chain_id&&String(p.exact_address).toLowerCase()===String(selection.address).toLowerCase();
+        if(selection.status!=='available_selected_editorial'||!p||p.schema_version!=='da-issuer-editorial/1'||
+                p.producer!=='DeFiAnalyst'||!scope||!p.coverage||!Array.isArray(p.events)||p.events.length>3)
+            return '<div data-issuer-editorial class="mt-3"><p class="text-sm">DA issuer summary unavailable in the selected exact-component export.</p><p class="text-xs mt-2">Recent-event coverage is unavailable; this does not establish inactivity. No family or underlying summary is substituted.</p></div>';
+        var h='<div data-issuer-editorial class="mt-3">',s=p.summary,c=p.coverage;
+        if(s&&typeof s.text==='string'&&s.text.trim()){
+            h+='<p data-issuer-da-summary class="text-sm leading-relaxed">'+e(s.text)+'</p>';
+            h+='<p class="text-xs opacity-80 mt-2">DeFiAnalyst · documentary review '+e(s.checked||'not supplied')+
+                ' · source effective date '+e(s.source_date||s.as_of||'not supplied')+' · '+self.sources(s.source_urls)+'</p>';
+        }else h+='<p data-issuer-da-summary class="text-sm">DA-authored summary not established in this selected scope.</p>';
+        h+='<div data-issuer-events class="mt-4"><div class="font-semibold text-sm">Recent significant events</div>';
+        var coverage=c.events||{},events=p.events.slice();
+        function eventDate(x){var t=Date.parse(x.effective_at||x.event_date||'');return Number.isFinite(t)?t:-Infinity;}
+        events.sort(function(a,b){return eventDate(b)-eventDate(a);});
+        events.forEach(function(x){
+            var dated=eventDate(x)!==-Infinity;
+            h+='<details data-issuer-event class="border-t border-slate-200 mt-2 pt-2 text-sm">'+
+                '<summary class="cursor-pointer font-medium">'+e(dated?(x.effective_at||x.event_date):'Event date not established')+
+                ' · '+e(x.title)+' · '+e(String(x.status||'unresolved').replace(/_/g,' '))+'</summary>'+
+                '<p class="mt-2 leading-relaxed">'+e(x.text)+'</p><p class="text-xs opacity-80 mt-2">'+
+                'Published '+e(x.published_at||'not supplied')+' · executed '+e(x.executed_at||'not established')+
+                ' · checked '+e(x.checked||'not supplied')+' · '+self.sources(x.source_urls)+'</p>';
+            if(x.specialist_attribution)h+='<p class="text-xs opacity-80 mt-1">'+
+                e(x.specialist_attribution.owner||'Attributed specialist')+' · '+e(x.specialist_attribution.label||'')+
+                ' '+self.sources(x.specialist_attribution.url?[x.specialist_attribution.url]:[])+'</p>';
+            h+='</details>';
+        });
+        if(!events.length){
+            h+='<p data-issuer-event-empty class="text-sm mt-2">'+
+                e(coverage.state==='checked_empty'&&coverage.checked?
+                    'No published significant events in the reviewed scope.':
+                    'No component-specific events cleared here; event coverage is '+String(coverage.state||'unavailable').replace(/_/g,' ')+'. This does not establish inactivity.')+'</p>';
+        }
+        h+='<p data-issuer-event-coverage class="text-xs opacity-80 mt-2">Coverage: '+e(coverage.state||'unavailable')+
+            ' · checked '+e(coverage.checked||'not supplied')+' · through '+e(coverage.through_date||'not supplied')+
+            '. '+e(coverage.reason||'Coverage not established.')+'</p>';
+        h+='<p class="text-xs opacity-80 mt-2">A passed proposal is not an executed change. Events do not update financial measurements, authority findings or the RiskAnalyst score automatically.</p></div></div>';
+        return h;
+    },
     componentHtml: function(feed,asset) {
         var p=feed.component_profiles[asset],e=this.esc,self=this;
         if(!p||!Array.isArray(p.entities)||!Array.isArray(p.facts)||!p.coverage)return '<div class="panel mt-3" data-issuer-component="'+e(asset)+'">Selected component fields unavailable: incomplete source shape. No family/upstream substitution.</div>';
@@ -24,8 +66,10 @@ var IssuerProjectEvidence = {
         var states={verified:'Verified source',extracted:'Extracted · confirmation pending',searched_not_found:'Searched · not found',unknown:'Unknown'};
         function record(x,value){return '<div class="mt-2 text-sm">'+e(value==null?'Not established in the reviewed source scope.':value)+'<div class="text-xs text-slate-500">'+e(states[x.status]||'Unknown')+' · '+e(x.basis||'basis unavailable')+' · checked '+e(x.checked||'unknown')+' · source date '+e(x.source_date||'not supplied')+' · observation '+e(x.as_of||'not supplied')+' · '+self.sources(x.source_urls)+'</div></div>';}
         var h='<div class="panel mt-3" data-issuer-component="'+e(p.component_slug)+'" style="overflow-wrap:anywhere"><div class="panel-title">Issuer facts · '+e(p.name)+'</div><p class="text-xs text-slate-500">DeFiAnalyst selected component fields · handback checked '+e(p.handback_checked)+' · profile checked '+e(p.profile_checked||'not supplied')+'. RiskAnalyst owns the unchanged score and interpretation.</p><p class="text-xs text-slate-500 mt-2">This component’s issuer, rights and source clocks are separate from its underlying assets and other family products. Missing fields do not inherit upstream rights.</p>';
-        var compact=this.isCompact(asset);
-        if(compact)h+=this.compactSummary(p,{component:p.component_slug},p.facts,p.entities)+'<details class="mt-3" data-issuer-legal><summary class="text-sm font-semibold cursor-pointer">Selected legal, custody and assurance sources</summary>';
+        var editorialSelected=Object.prototype.hasOwnProperty.call(p,'issuer_editorial_selection');
+        var compact=this.isCompact(asset)||editorialSelected;
+        if(editorialSelected)h+=this.editorialHtml(p);
+        if(compact)h+=(editorialSelected?'':this.compactSummary(p,{component:p.component_slug},p.facts,p.entities))+'<details class="mt-3" data-issuer-legal><summary class="text-sm font-semibold cursor-pointer">Selected legal, custody and assurance sources</summary>';
         var roles=p.entities.filter(function(x){return ['custodian','broker'].indexOf(x.role)===-1;}),custody=p.entities.filter(function(x){return ['custodian','broker'].indexOf(x.role)!==-1;});
         function entity(x){return record(x,(x.name||'Entity not established')+' · '+x.role+(x.jurisdiction?' · '+x.jurisdiction:''));}
         h+='<div class="font-semibold text-sm mt-3">Entities and distinct roles</div>'+(roles.length?roles.map(entity).join(''):'<p class="text-sm mt-2">No issuer identity supplied in this selected component return; no group operator or upstream issuer is substituted.</p>');
