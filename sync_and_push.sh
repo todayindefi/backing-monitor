@@ -465,6 +465,7 @@ fi
 
 # Dated owner judgment; public allowlist, no score changes.
 PYTHONDONTWRITEBYTECODE=1 python3 tools/build_strategy_filing_context.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/build_ethena_dated_review.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/build_usdai_coverage.py
 
 # One shared third-party adapter; reads the existing issuer/verifier artifacts.

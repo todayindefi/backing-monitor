@@ -412,6 +412,7 @@ var EthenaRenderer = {
         var html = '';
         html += anc('panel-headline', EthenaRenderer._renderHeadlineCard(data, slug));
         html += '<div id="ethena-live-coverage-slot"></div>';
+        html += '<div class="panel" id="ethena-dated-review"><div class="panel-title">Targeted review loading</div><p>Source dates remain independent; accounting freshness does not renew custody or cash assurance.</p></div>';
         html += EthenaRenderer._reviewSnapshotsHtml();
         html += EthenaRenderer._governanceUpdatesHtml();
         // ⚠️ ethena clears axis-backing-head, so neither generic basis line can
@@ -511,6 +512,24 @@ var EthenaRenderer = {
         EthenaRenderer._loadPegHistoryChart(slug);
         if (slug === 'susde') EthenaRenderer._loadSusdeNavChart(slug);
         EthenaRenderer._loadFamily(slug);
+        EthenaRenderer._loadDatedReview(slug);
+    },
+
+    _loadDatedReview: function(slug) {
+        var el=document.getElementById('ethena-dated-review'); if(!el)return;
+        fetch('data/ethena_dated_review.json?nocache='+Math.floor(Date.now()/60000))
+          .then(function(r){if(!r.ok)throw new Error('unavailable');return r.json();})
+          .then(function(d){el.innerHTML=EthenaRenderer._renderDatedReview(d,slug);})
+          .catch(function(){el.innerHTML='<div class="panel-title">Targeted review unavailable</div><p>Current financial clocks do not establish custody or complete cash settlement.</p>';});
+    },
+    _renderDatedReview: function(d,slug) {
+        var e=CommonRenderer._escapeAttr;
+        if(!d || d.status==='unavailable' || d.schema_version!=='ethena-dated-review/1' || d.chain_id!==1 || !d.tokens || d.tokens.usde!=='0x4c9edd5852cd905f086c759e8383e09bff1e68b3' || d.tokens.susde!=='0x9d39a5de30e57443bff2a8307a4256c8797a3497')
+            return '<div class="panel-title">Targeted review unavailable</div><p>Current custody and cash assurance are not implied.</p>';
+        var h='<div class="panel-title">'+e(d.title)+'</div><p class="text-sm">Dated issuer cut '+e(d.issuer_observed_at)+': <strong>'+Number(d.coverage_ex_rf_pct).toFixed(4)+'% excluding fund / '+Number(d.coverage_inc_rf_pct).toFixed(4)+'% including fund</strong>. These are assessment observations, not replacement live values.</p><p class="text-sm mt-2">'+e(d.issuer_text)+'</p><p class="text-sm mt-3">'+e(d.attestation_text)+'</p>';
+        if(slug==='susde')h+='<p class="text-sm mt-3">'+e(d.native_text)+'</p>';
+        h+='<details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Market prices, cash access and review limits</summary><p class="text-sm mt-2">'+e(d.market_text)+'</p><p class="text-sm mt-2">'+e(d.limits_text)+'</p></details><p class="text-xs mt-3">';
+        (d.sources||[]).forEach(function(x){if(/^https:\/\//.test(x.url))h+='<a class="text-blue-600 dark:text-blue-400 underline mr-3" target="_blank" rel="noopener noreferrer" href="'+e(x.url)+'">'+e(x.label)+'</a>';});return h+'</p>';
     },
 
     _suppressCommonPanels: function(data, slug) {
