@@ -1375,9 +1375,10 @@ var SyrupUSDCRenderer = {
             readings.length + ' current source-valued loan readings (' + CommonRenderer.formatCurrency(total) +
             ' principal) are below par. They remain unresolved; neither a reporting-error explanation nor a recoverable shortfall is established. ' +
             'Missing at-par-position valuations remain missing; initial contractual levels do not establish current backing.</div>';
-        if (specific.transparency_adoption) {
+        if (specific.transparency_adoption && (specific.issuer_transparency || {}).status!=='unavailable') {
             noteLine = '<div id="syrup-data-anomaly-note" class="mt-2 pt-2 border-t border-slate-100 text-xs leading-relaxed"><strong>Source correction:</strong> The previous loan valuation model was misbound. Its collateral alarms and inferred deterioration are withdrawn. This historical issuer aggregate is a separate series and does not validate the retired model. Current loan values come directly from the issuer transparency page; custody, allocation, title and recovery remain unverified.</div>';
         }
+        if((specific.issuer_transparency || {}).status==='unavailable')noteLine='<div id="syrup-data-anomaly-note" class="mt-2 text-xs"><strong>Current credit source unavailable.</strong> This is a historical series with its own dates; no current collateral level, deterioration, cure or healthy-credit conclusion is established. Native accounting is a separate observation.</div>';
         caption.innerHTML = sourceLine + initLine + noteLine;
 
         // Second stacked chart in the same panel — deployment ratio.
@@ -1809,6 +1810,10 @@ var SyrupUSDCRenderer = {
     _renderTransparencyAdoption: function(specific) {
         var adoption=specific.transparency_adoption, source=specific.issuer_transparency;
         if(!adoption || !source)return '';
+        if(source.schema_version==='syrup-transparency-availability/1' && source.status==='unavailable') {
+            var receipt=source.receipt || {},e=CommonRenderer._escapeAttr;
+            return '<div class="panel" id="syrup-transparency-adoption" data-syrup-credit-unavailable><div class="panel-title">Credit collateral source unavailable</div><p>Current issuer collateral values and credit classification are unavailable. Fresh native pool accounting and queue observations remain separate; neither establishes borrower repayment or independent backing.</p><p>Source attempt '+e(receipt.received_at || 'unknown')+' · '+e(source.error_type || 'unavailable')+' · financial/valuation effective time unknown. Missing coverage is not zero collateral, zero loans or a healthy credit result.</p><p>Last-good historical credit observations retain their original dates; retired valuation models are not substituted.</p></div>';
+        }
         var esc=CommonRenderer._escapeAttr, coverage=(specific.loan_book || {}).credit_coverage || {}, loans=(specific.loan_book || {}).loans || [];
         var withdrawn=loans.filter(function(l){var m=(l.collateral || {}).legacy_currentAssetAmount_model;return m && m.status==='withdrawn_misbound_valuation_model_not_credit_deterioration_evidence';}).length;
         var termRows=loans.filter(function(l){return (l.collateral || {}).usd_source==='issuer_transparency_ssr';}).map(function(l){var p=l.collateral.publisher_transparency || {};return '<tr><td>'+SyrupUSDCRenderer._truncAddr(l.loan_addr || '')+'</td><td>'+esc(p.issuer_term_label || 'Unavailable')+'</td><td>'+esc(p.date_display || 'Unavailable')+'</td></tr>';}).join('');
@@ -1821,7 +1826,7 @@ var SyrupUSDCRenderer = {
 
     _renderIssuerLiquidityProjection: function(data) {
         var specific=data.asset_specific || {}, source=specific.issuer_transparency, projection=(data.liquidity || {}).issuer_projection || (source || {}).liquidity_projection;
-        if(!source || !projection)return '';
+        if(!source || source.status==='unavailable' || !projection)return '';
         var esc=CommonRenderer._escapeAttr;
         var rows=(projection.rows || []).map(function(r){var c=r.columns || {};return '<tr><td>'+esc(c.Source || 'Unavailable')+'</td><td>'+esc(c['Held in'] || 'Unavailable')+'</td><td>'+esc(c['Typical timing'] || 'Unavailable')+'</td><td>'+esc(c.Amount || 'Unavailable')+'</td><td>'+esc(c.Cumulative || 'Unavailable')+'</td></tr>';}).join('');
         var categories=(source.deposit_allocation_categories || []).map(function(c){return '<li>'+esc(c.display || 'Unavailable')+'</li>';}).join('');
@@ -1866,6 +1871,7 @@ var SyrupUSDCRenderer = {
     },
 
     _renderCreditDiscrepancies: function(specific) {
+        if((specific.issuer_transparency || {}).status==='unavailable')return '<div class="panel" id="syrup-credit-discrepancies"><div class="panel-title">Collateral coverage and valuation scope</div><p>Current collateral levels, below-par counts and repeated-allocation groups are unknown because the qualified credit source is unavailable. Missing readings are not zero exposure, no deterioration or a healthy result. Native loan principal and accounting remain separately observed; initial collateral terms are not current collateral values.</p></div>';
         var loans = (specific.loan_book || {}).loans || [], low=[], thin=[], missing=[], groups={}, principalTotal=0,largestPrincipal=0,borrowerPrincipal={};
         loans.forEach(function(l){
             var c=l.collateral || {}, p=Number(l.principal);
@@ -1898,6 +1904,7 @@ var SyrupUSDCRenderer = {
 
     _renderLoanBookHealth: function(specific) {
         var lb = specific.loan_book;
+        if(lb && (specific.issuer_transparency || {}).status==='unavailable')return '<div class="panel" data-syrup-native-book><div class="panel-title">Native instrument book · credit classification unavailable</div><p>Enumerated native positions: '+CommonRenderer._escapeAttr(String(lb.active_loan_count == null ? 'Unavailable' : lb.active_loan_count))+'. Instrument principal and protocol flags do not establish current collateral, repayment, cure or independently recoverable assets. Credit-versus-liquidity totals are unknown; last-known labels do not renew their source dates.</p>'+this._renderTopLoansTable(lb,lb.loans || [],(specific.vault_state || {}).unrealized_losses)+'</div>';
         if (!lb) return '';
 
         var disclaimer = '<div class="risk-flag risk-warning"><strong>Credit scope:</strong> Reported off-chain collateral is not held by these loan contracts and does not establish automatic liquidation or cash recovery. Publisher term labels, native payment dates and deployed loan types are distinct. Call, notice, grace and enforcement rights require instrument-specific verification.</div>';

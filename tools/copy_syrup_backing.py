@@ -5,6 +5,7 @@ Called by the existing sync. No collection, score authoring or schedule changes.
 """
 import argparse
 from decimal import Decimal
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -53,6 +54,47 @@ def validate(report):
     if 'independent_credit_nav' not in v or v['independent_credit_nav'] is not None:raise ValueError('independent credit NAV unknown-state declaration changed')
     return slug
 
+def unavailable_source(report):
+    specific = report['asset_specific']
+    source, adoption = specific.get('issuer_transparency'), specific.get('transparency_adoption')
+    if isinstance(source, dict) and source.get('status') == 'unavailable' and source.get('schema_version') != 'syrup-transparency-availability/1':
+        raise ValueError('unsupported unavailable transparency contract')
+    if not isinstance(source, dict) or source.get('schema_version') != 'syrup-transparency-availability/1':
+        return False
+    slug = report['asset_slug']
+    subject = source.get('subject') or {}
+    if (source.get('status') != 'unavailable' or subject.get('product') != slug
+            or subject.get('chain_id') != 1 or str(subject.get('pool_address', '')).lower() != POOLS[slug]):
+        raise ValueError('unavailable transparency identity mismatch')
+    if (not isinstance(adoption, dict) or adoption.get('schema_version') != source['schema_version']
+            or adoption.get('status') != 'unavailable' or adoption.get('adopted_loan_addresses') != []):
+        raise ValueError('unavailable transparency adoption mismatch')
+    receipt = source.get('receipt') or {}
+    if (receipt.get('url') != 'https://maple.finance/transparency/products/' + slug
+            or source.get('financial_observed_at') is not None or not isinstance(source.get('error_type'), str)):
+        raise ValueError('unavailable transparency source perimeter mismatch')
+    try:
+        requested = datetime.fromisoformat(receipt['requested_at'].replace('Z', '+00:00'))
+        received = datetime.fromisoformat(receipt['received_at'].replace('Z', '+00:00'))
+        if not requested.tzinfo or not received.tzinfo or requested > received:
+            raise ValueError('unavailable transparency clock mismatch')
+    except (KeyError, TypeError):
+        raise ValueError('unavailable transparency clocks missing')
+    book = specific.get('loan_book') or {}
+    coverage = book.get('credit_coverage') or {}
+    if (book.get('classification_version') != 'unavailable_current_transparency'
+            or coverage.get('complete') is not False
+            or any(coverage.get(k) is not None for k in
+                   ['collateral_ratio_pct', 'measured_collateral_usd', 'measured_principal_usd'])):
+        raise ValueError('unavailable transparency carries current credit coverage')
+    for loan in book.get('loans', []):
+        collateral = loan.get('collateral') or {}
+        if (collateral.get('usd_source') == 'issuer_transparency_ssr'
+                or any(collateral.get(k) is not None for k in ['usd', 'current_level_pct', 'buffer_pp'])):
+            raise ValueError('unavailable transparency carries active collateral value')
+    return True
+
+
 def public_body(report, previous):
     """Retire the wrong source model and publish only the reviewed projection."""
     validate(report)
@@ -61,6 +103,7 @@ def public_body(report, previous):
     adoption = specific.get('transparency_adoption')
     if not isinstance(source, dict) or not isinstance(adoption, dict):
         raise ValueError('corrected transparency source missing; legacy model cannot replace last-good')
+    unavailable_source(report)
     for loan in (specific.get('loan_book') or {}).get('loans', []):
         c = loan.get('collateral') or {}
         credit = (loan.get('economic_classification') or {}).get('category') == 'credit' or c.get('category') == 'crypto'
@@ -108,8 +151,18 @@ def public_family_body(report):
             raise ValueError('retired family aggregate cannot replace corrected last-good')
     combined = report.get('combined') or {}
     versions = combined.get('classification_versions') or {}
-    if set(versions) != set(POOLS) or any(v != 'issuer_transparency_ssr_v1+legacy_unmatched' for v in versions.values()):
+    if set(versions) != set(POOLS) or any(v not in {'issuer_transparency_ssr_v1+legacy_unmatched', 'unavailable_current_transparency'} for v in versions.values()):
         raise ValueError('corrected family classification contract missing')
+    missing = [slug for slug, version in versions.items() if version == 'unavailable_current_transparency']
+    if missing:
+        availability = combined.get('source_availability_by_pool') or {}
+        if any((availability.get(slug) or {}).get('status') != 'unavailable' for slug in missing):
+            raise ValueError('family source availability missing')
+        if (combined.get('loans_only_coverage_complete') is not False
+                or any(combined.get(key) is not None for key in
+                       ['aum_loans_usd', 'aum_liquidity_usd', 'loans_only_count', 'liquidity_count',
+                        'loans_only_collateral_usd', 'collateral_ratio_loans_only_pct'])):
+            raise ValueError('unavailable family classification carries current totals')
     if 'independent_credit_nav' not in combined or combined['independent_credit_nav'] is not None:
         raise ValueError('independent family NAV unknown declaration changed')
     if combined.get('loans_only_coverage_complete') is not True and any(combined.get(k) is not None for k in ['loans_only_collateral_usd', 'collateral_ratio_loans_only_pct']):

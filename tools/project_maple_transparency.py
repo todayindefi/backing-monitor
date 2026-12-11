@@ -31,7 +31,7 @@ def project(report, previous, report_base="https://staging.tidresearch.com/repor
     inventory = original['issuer_transparency'].get('collateral_wallet_inventory', [])
     links = {link for group in inventory for link in group.get('links', [])}
     source.pop('collateral_wallet_inventory', None)
-    source['collateral_wallet_inventory_summary'] = {'reported_wallet_link_count': len(links), 'loan_allocation': None, 'title_or_control_verified': False, 'basis': 'Publisher-reported inventory, not a current ownership or allocation verification'}
+    source['collateral_wallet_inventory_summary'] = {'reported_wallet_link_count': None if source.get('status') == 'unavailable' else len(links), 'loan_allocation': None, 'title_or_control_verified': False, 'basis': 'Publisher-reported inventory, not a current ownership or allocation verification'}
     for field in ['queue_review']:
         if field in previous['asset_specific']:
             specific[field] = copy.deepcopy(previous['asset_specific'][field])
@@ -41,7 +41,7 @@ def project(report, previous, report_base="https://staging.tidresearch.com/repor
         if c.get('usd_source') == 'issuer_transparency_ssr' and c.get('usd') is not None:
             key = (str(loan.get('borrower', '')).lower(), c.get('asset'), str(c['usd']))
             groups[key] = groups.get(key, 0) + 1
-    specific['credit_reading_coverage'] = {'schema_version': 'syrup-credit-reading-coverage/2', 'repeated_reading_group_count': sum(n > 1 for n in groups.values()), 'repetition_basis': 'Equal issuer-reported collateral values for the same borrower and asset; separate allocation is unverified', 'independent_allocation_verified': False}
+    specific['credit_reading_coverage'] = {'schema_version': 'syrup-credit-reading-coverage/2', 'repeated_reading_group_count': None if source.get('status') == 'unavailable' else sum(n > 1 for n in groups.values()), 'repetition_basis': 'Equal issuer-reported collateral values for the same borrower and asset; separate allocation is unverified', 'independent_allocation_verified': False}
     result['report_url'] = report_base.rstrip('/') + '/' + result['asset_slug'] + '/'
     result.setdefault('issuer', {})['report_url'] = result['report_url']
     return result
