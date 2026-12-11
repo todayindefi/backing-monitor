@@ -6,3 +6,5 @@ assert.match(c.syrup._renderCreditDiscrepancies(s),/counts and repeated-allocati
 assert.match(c.syrup._renderLoanBookHealth(s),/Native instrument book/);assert.doesNotMatch(c.syrup._renderLoanBookHealth(s),/No reported adverse flag/);
 assert.equal(c.syrup._renderIssuerLiquidityProjection({asset_specific:s,liquidity:{issuer_projection:{rows:[{columns:{Amount:'unqualified stale cash'}}]}}}),'');
 assert.equal(c.syrup._renderTransparencyAdoption({}),'');console.log('PASS unavailable credit source, native book, unknown counts, stale projection exclusion and escaping');
+
+const family=c.syrup._renderCrossPoolFamilyContent({combined:{source_availability_by_pool:{syrupusdc:{status:'unavailable'}},total_aum_usd:100}},{},{});assert.match(family,/Family credit coverage incomplete/);assert.match(family,/missing categories are not zero/);assert.doesNotMatch(family,/No loans-only/);

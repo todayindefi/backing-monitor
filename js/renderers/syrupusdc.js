@@ -883,6 +883,8 @@ var SyrupUSDCRenderer = {
 
     _renderCrossPoolFamilyContent: function(fam, data, siblingData) {
         var combined = fam.combined || {};
+        var availability=combined.source_availability_by_pool || {},unavailable=Object.keys(availability).filter(function(k){return (availability[k] || {}).status==='unavailable';});
+        if(unavailable.length)return '<div data-syrup-family-partial><div class="panel-title">Family credit coverage incomplete</div><p>Unavailable current source: '+CommonRenderer._escapeAttr(unavailable.join(', '))+'. Family credit/liquidity classification, collateral coverage and cross-pool credit concentration are unknown; missing categories are not zero.</p><p>Reported native-accounting family AUM: '+CommonRenderer.formatCurrency(combined.total_aum_usd)+'. This retains the producer’s stablecoin face-value convention and is not independently recoverable cash or shared depositor protection. Individual pool accounting and source clocks remain separate.</p></div>';
         var pools = fam.pools || [];
         var usdcPool = pools.find(function(p) { return p.slug === 'syrupusdc'; }) || {};
         var usdtPool = pools.find(function(p) { return p.slug === 'syrupusdt'; }) || {};
