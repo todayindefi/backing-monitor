@@ -258,7 +258,7 @@ for slug in $SLUGS; do
                     case "${slug}${suf}.json" in
                         bmnr_backing.json|bmnr_backing_history.json|msusd_metronome_backing.json|msusd_metronome_backing_history.json) ;;
                         *)
-                            echo "$(date): ⚠️ SERVED WITH NO SOURCE — data/${slug}${suf}.json is live on the dashboard and NO source root has it. It is the last successful copy of a file that no longer exists upstream: unreviewable, and uncorrectable by the desk that owns it. Restore it at the producer or delete it here." >&2
+                            echo "$(date): ⚠️ SERVED WITH NO ACCEPTED SOURCE — data/${slug}${suf}.json retains its last successful snapshot. A source may be absent or rejected by a transport guard; inspect the preceding error and producer status. Preserve last-good clocks; do not delete or restamp data solely from this warning." >&2
                             ;;
                     esac
                     ;;
