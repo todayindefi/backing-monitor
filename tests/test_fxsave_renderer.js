@@ -124,3 +124,15 @@ const published={rows:[rung(1000,10,100),rung(10000,20,101),rung(100000,70,102)]
 assert.equal(r.depthProfile(published,'direct').thresholds[50].is_floor,true);
 published.route_profiles.direct['50']={status:'unstable_or_unverified_floor'};
 assert.equal(r.depthProfile(published,'direct').thresholds[50].status,'unverified');
+
+const residualHistory={entries:[{timestamp:new Date(Date.now()-1000).toISOString(),detail:{accounting:{status:'unreconciled',accounting_difference_raw:'-1976066731959489751'}}},{timestamp:new Date(Date.now()-2000).toISOString(),detail:{accounting:{status:'mismatch',accounting_difference_raw:'1'}}},{timestamp:new Date(Date.now()-3000).toISOString(),detail:{accounting:{status:'reconciled',accounting_difference_raw:'0'}}}]};
+assert.match(r.custodyHistory(residualHistory),/2 unreconciled custody/);
+assert.match(r.custodyHistory(residualHistory),/-1976066731959489751/);
+assert.match(r.custodyHistory(residualHistory),/reported NAV is not independent backing/);
+assert.match(r.custodyHistory({history:[]}),/0 unreconciled custody/);
+console.log('PASS new and legacy custody residual history semantics');
+
+assert.equal(r.custodyLabel({status:'unreconciled',custody_review:{status:'within_tolerance',severity:'minor_warning'}}),'Minor custody residual');
+assert.equal(r.custodyLabel({status:'unreconciled'}),'Review custody');
+assert.equal(r.custodyLabel({status:'unreconciled',custody_review:{status:'review_required',severity:'warning'}}),'Review custody');
+assert.equal(r.custodyLabel({status:'reconciled'}),'Reconciled');

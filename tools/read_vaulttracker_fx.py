@@ -56,6 +56,24 @@ def history_rows(document, subject, units, field, scale):
     return rows
 
 
+def validate_custody_review(custody):
+    review = custody.get('custody_review')
+    if review is None:
+        return  # Historical source; no retroactive materiality classification.
+    assets = integer(custody['total_assets_fxsp_raw'])
+    balance = integer(custody['custody_receipt_balance_raw'])
+    difference = balance - assets
+    require(assets > 0 and str(difference) == custody['accounting_difference_raw'],
+            'Invalid custody materiality residual')
+    expected = ('exact' if difference == 0 else 'within_tolerance'
+                if abs(difference) * 10000 <= assets else 'review_required')
+    severity = {'exact': 'none', 'within_tolerance': 'minor_warning', 'review_required': 'warning'}
+    require(review.get('status') == expected and review.get('severity') == severity[expected]
+            and review.get('tolerance_bps') == '1'
+            and review.get('denominator') == 'reported_total_assets_fxsp'
+            and review.get('residual_raw') == str(difference), 'Invalid custody materiality policy')
+
+
 def update_save(snapshot, history, source, nav_doc, rate_doc, returns, manifest):
     pin = source['source']
     subject = source['subject']
@@ -80,6 +98,7 @@ def update_save(snapshot, history, source, nav_doc, rate_doc, returns, manifest)
             and rate['input_decimals'] == rate['output_decimals'] == quote['input_decimals'] == 18
             and quote['input_token'].lower() == SAVE, 'Invalid share preview units')
     require(custody['total_assets_fxsp_raw'] == source['assets_fxsp_raw'], 'Custody perimeter mismatch')
+    validate_custody_review(custody)
     raw = {'supply': source['share_supply_raw'], 'assets': source['assets_fxsp_raw'],
            'custody': custody['custody_receipt_balance_raw'], 'rate': rate['output_raw'],
            'nav': nav['raw'], 'spnav': spnav['raw']}
