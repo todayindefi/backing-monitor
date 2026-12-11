@@ -97,7 +97,7 @@ def update_save(snapshot, history, source, nav_doc, rate_doc, returns, manifest)
     require(rate['input_raw'] == quote['input_raw'] == str(10**18)
             and rate['input_decimals'] == rate['output_decimals'] == quote['input_decimals'] == 18
             and quote['input_token'].lower() == SAVE, 'Invalid share preview units')
-    require(custody['total_assets_fxsp_raw'] == source['assets_fxsp_raw'], 'Custody perimeter mismatch')
+    require(custody.get('decimals') == 18 and custody['total_assets_fxsp_raw'] == source['assets_fxsp_raw'], 'Custody perimeter or units mismatch')
     validate_custody_review(custody)
     raw = {'supply': source['share_supply_raw'], 'assets': source['assets_fxsp_raw'],
            'custody': custody['custody_receipt_balance_raw'], 'rate': rate['output_raw'],
@@ -144,7 +144,10 @@ def update_save(snapshot, history, source, nav_doc, rate_doc, returns, manifest)
         'source': pin,
     }
     detail.update(block=pin['block_number'], block_hash=pin['block_hash'], as_of=pin['block_time'],
-                  observed_at=pin['observed_at'], native_source=pin, raw=raw, accounting=custody,
+                  observed_at=pin['observed_at'], native_source=pin, raw=raw,
+                  accounting={**custody, 'custody_fxsp': units(raw['custody']),
+                              'accounting_difference_fxsp': float(Decimal(integer(raw['custody']) - integer(raw['assets'])) / 10**18),
+                              'basis': custody.get('basis') or custody.get('scope') or 'Nominal receipt claim minus reported assets; not independent backing'},
                   redemption=redemption, nav_usd=units(raw['nav']), fxsp_per_share=units(raw['rate']),
                   total_supply_shares=units(raw['supply']), total_assets_fxsp=units(raw['assets']))
     snapshot['asset_specific']['fxsave'] = detail
