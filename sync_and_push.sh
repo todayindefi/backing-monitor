@@ -35,6 +35,11 @@ if [ "$MODE" = publish ]; then
         echo "ERROR isolated data checkout has unpublished changes; inspect before collection" >&2
         exit 1
     fi
+    if ! git merge-base --is-ancestor HEAD origin/main; then
+        # A concurrent reviewed release may win a push race. Archive only
+        # machine-authored data history; never discard or merge old data over it.
+        python3 tools/recover_publisher_parent.py --repository "$PWD" || exit 1
+    fi
     git merge --ff-only origin/main || exit 1
     if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
         echo "ERROR isolated history differs from publication parent" >&2
@@ -496,7 +501,7 @@ if ! git diff --cached --quiet; then
     if git push; then
         echo "$(date): Pushed updated backing data"
     else
-        echo "$(date): ERROR git push failed — backing data NOT published" >&2
+        echo "$(date): ERROR git push failed — backing data NOT published; preserved local commit will be reviewed/archived by next preflight" >&2
         exit 1
     fi
 else
