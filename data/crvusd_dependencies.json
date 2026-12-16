@@ -2,9 +2,16 @@
   "schema_version": "dependencies/1",
   "producer": "riskanalyst",
   "asset": "crvusd",
-  "as_of": "2026-10-01T00:00:00Z",
+  "as_of": "2026-12-16T04:04:47Z",
   "dependencies": {
     "upstream": [
+      {
+        "name": "Savings reUSD (Resupply)",
+        "slug": "sreusd-resupply",
+        "edge_kind": "backing",
+        "materiality": "material",
+        "note": "Ethereum CurveLendOperator lending collateral. Dec 16 03:37 UTC, 18.744m crvUSD borrowed by 17 accounts. The savings vault holds Resupply reUSD, whose collateral includes Curve lending receipts. Trace the feedback loop once. No duplicate reserve credit."
+      },
       {
         "name": "wstETH",
         "slug": "wsteth",
@@ -53,7 +60,7 @@
     ],
     "upstream_resolution_rule": "⚠️ EVERY upstream entry carries exactly one resolution: `slug` / `slugs` / `terminal`+`kind` / `unresolved`. TERMINAL means nothing is missing; UNRESOLVED means a report is owed. Never merged.",
     "edge_kind_rule": "`backing` = my SOLVENCY depends on it. `venue` = my EXIT PRICE does.",
-    "coverage_note": "⚠️ RECORDED 2026-10-01. HELD (~$518) and 4 dependents — Beefy curvelend, reusd-resupply, scrvUSD and USG — so this was a hole in the MIDDLE of the graph: traversable down to crvUSD, not through it. ⚠️ THREE OF FIVE COLLATERAL MARKETS ARE UNSCORED (sfrxETH, WBTC, tBTC). Collateral as of `last_verified` 2026-08-24.",
+    "coverage_note": "December 16 update covers the Resupply operator only. Earlier mint-market coverage retains its own clock. YieldBasis exposure is covered separately in the axis analysis. This graph is not a complete collateral inventory.",
     "collateral_as_of": "2026-08-24",
     "downstream_tracked": [
       "beefy-curvelend-sfrxeth-crvusd-fraxtal",
