@@ -1,30 +1,30 @@
 {
   "schema_version": 1,
   "producer_version": "ethena-october-canonical-2026-11-23-v1",
-  "timestamp": "2026-12-16T14:48:37Z",
+  "timestamp": "2026-12-16T15:47:13Z",
   "data_source": "partial",
   "source_status": {
     "llamarisk": "retired_http_404",
     "debank": "ok",
     "attestation_discovery": "ok",
-    "ethena_issuer": "stale",
+    "ethena_issuer": "ok",
     "allocation": "unknown",
     "independent_offchain_custody": "unverified"
   },
   "summary": {
-    "usde_supply_usd": 4727746457.955634,
-    "susde_supply_shares": 669578656.373529,
+    "usde_supply_usd": 4729092456.202635,
+    "susde_supply_shares": 668453638.9261432,
     "usde_staked_usd": null,
-    "total_backing_usd": null,
-    "coverage_ratio": null,
-    "coverage_ratio_with_reserve_fund": null,
-    "reserve_fund_usd": null,
+    "total_backing_usd": 4719379809.44,
+    "coverage_ratio": 0.99823,
+    "coverage_ratio_with_reserve_fund": 1.011364,
+    "reserve_fund_usd": 62091501.02,
     "usde_price": null,
     "susde_price": null,
-    "usde_staked_usde": 846229109.2142864,
+    "usde_staked_usde": 844812416.6167343,
     "usde_supply_unit": "USDe tokens; legacy usde_supply_usd key",
     "coverage_denominator": "issuer supply at issuer source timestamp",
-    "issuer_supply_usd": null
+    "issuer_supply_usd": 4727746457.95563
   },
   "custody_breakdown": [],
   "defi_protocol_breakdown": [
@@ -1840,14 +1840,14 @@
       "0xc1f00a3b50cbf62d91a0bed27e978eaed0470e58",
       "0xd7fcade52afb60fbf0e1e5f72a683f43820f56a0"
     ],
-    "embedded_age_days": 55.6,
+    "embedded_age_days": 55.7,
     "latest_slug": "custodian-attestations-of-assets-backing-usde-november-2",
     "latest_url": "https://ethena.fi/blog/custodian-attestations-of-assets-backing-usde-november-2",
     "latest_lastmod": "2026-12-10T14:55:39.000Z",
     "discovery_status": "ok",
     "latest_published_age_days": 6.0,
     "latest_content_access": {},
-    "age_days": 55.6,
+    "age_days": 55.7,
     "age_basis": "embedded_snapshot",
     "drift_status": "newer_available",
     "producer_version": "ethena-october-canonical-2026-11-23-v1",
@@ -2146,10 +2146,17 @@
   },
   "risk_flags": [
     {
+      "id": "coverage_below_par",
+      "severity": "warning",
+      "message": "USDe coverage 99.82% \u2014 backing below par",
+      "value": 0.99823,
+      "scope": "usde_level"
+    },
+    {
       "id": "attestation_stale",
       "severity": "warning",
       "message": "Custody data in use is the October 2026 attestation, 56d old (threshold 45d); latest discovered publication (custodian-attestations-of-assets-backing-usde-november-2) is 6d old (publication age, not the embedded snapshot age)",
-      "value": 55.6,
+      "value": 55.7,
       "scope": "usde_level"
     },
     {
@@ -2175,51 +2182,60 @@
   },
   "source_metadata": {
     "backing": {
-      "fetch_status": "stale",
+      "fetch_status": "ok",
       "source": "ethena_issuer",
       "definition": "ethena_issuer_status_v1",
       "source_url": "https://app.ethena.fi/api/collateralization/status",
-      "source_timestamp": "2026-12-16T05:59:37.000000Z",
-      "retrieved_at": "2026-12-16T14:48:09.368351+00:00",
+      "source_timestamp": "2026-12-16T14:58:51.000000Z",
+      "retrieved_at": "2026-12-16T15:46:46.664324+00:00",
       "source_kind": "issuer_reported",
       "independent_custody_verification": false,
       "allocation_status": "unknown",
       "coverage_ratio_24h_status": "unavailable_source_break",
-      "source_age_hours": 8.809,
+      "source_age_hours": 0.799,
+      "total_backing_usd": 4719379809.44,
+      "reserve_fund_usd": 62091501.018446475,
+      "usde_supply": 4727746457.95563,
+      "arithmetic": {
+        "status": "ok",
+        "coverage_excluding_rf": 0.9982303093894658,
+        "coverage_including_rf": 1.0113637338593762,
+        "denominator": "issuer totalTokenSupplyInUsd at source_timestamp; not execution price"
+      },
       "separate_views": {
         "composition": {
           "url": "https://app.ethena.fi/api/collateral-breakdown",
-          "retrieved_at": "2026-12-16T14:48:09.607104+00:00",
+          "retrieved_at": "2026-12-16T15:46:47.151443+00:00",
           "status": "ok",
           "source_timestamp": null,
           "scope": "separate issuer view; not a same-snapshot balance-sheet allocation"
         },
         "positions": {
           "url": "https://app.ethena.fi/api/positions/current/backing-assets",
-          "retrieved_at": "2026-12-16T14:48:09.906137+00:00",
+          "retrieved_at": "2026-12-16T15:46:47.438081+00:00",
           "status": "ok",
           "source_timestamp": 1797400777,
           "scope": "separate issuer view; not a same-snapshot balance-sheet allocation"
         }
       },
       "cross_view_comparison": {
-        "status": "unavailable",
+        "status": "separate_views_unreconciled",
         "views": {
           "composition": {
             "url": "https://app.ethena.fi/api/collateral-breakdown",
-            "retrieved_at": "2026-12-16T14:48:09.607104+00:00",
+            "retrieved_at": "2026-12-16T15:46:47.151443+00:00",
             "source_timestamp": null,
             "status": "observed",
-            "total_usd": 4678923254.5,
-            "status_backing_minus_view_usd": null
+            "total_usd": 4680057946.5,
+            "status_backing_minus_view_usd": 39321862.93999958
           },
           "positions": {
             "url": "https://app.ethena.fi/api/positions/current/backing-assets",
-            "retrieved_at": "2026-12-16T14:48:09.906137+00:00",
+            "retrieved_at": "2026-12-16T15:46:47.438081+00:00",
             "source_timestamp": 1797400777,
             "status": "observed",
             "total_usd": 4673663180,
-            "status_backing_minus_view_usd": null
+            "status_backing_minus_view_usd": 45716629.43999958
           }
         },
         "note": "Separate issuer views with potentially different scopes and clocks; differences are not a proved surplus or shortfall. Even matching totals do not verify custody."
@@ -2227,27 +2243,27 @@
     },
     "canonical_supply": {
       "status": "ok",
-      "as_of": "2026-12-16T14:48:33Z",
-      "block": 26643582,
-      "block_time": "2026-12-16T14:48:11+00:00",
+      "as_of": "2026-12-16T15:47:09Z",
+      "block": 26643875,
+      "block_time": "2026-12-16T15:46:47+00:00",
       "unit": "USDe tokens",
       "scope": "Ethereum totalSupply includes adapter locked; never add bridged supplies"
     },
     "vault": {
       "status": "ok",
-      "as_of": "2026-12-16T14:48:14Z",
-      "block": 26643582,
-      "block_time": "2026-12-16T14:48:11Z"
+      "as_of": "2026-12-16T15:46:52Z",
+      "block": 26643875,
+      "block_time": "2026-12-16T15:46:47Z"
     },
     "prices": {
       "usde_price": {
         "status": "unavailable_executable_market_price",
-        "upstream_timestamp": "2026-12-16T14:18:26.000370Z",
+        "upstream_timestamp": "2026-12-16T15:18:18.286745Z",
         "note": "canonical source quotes remain in liquidity.exit_mark; no oracle/par substitution"
       },
       "susde_price": {
         "status": "unavailable_executable_market_price",
-        "upstream_timestamp": "2026-12-16T14:18:26.000370Z",
+        "upstream_timestamp": "2026-12-16T15:18:18.286745Z",
         "note": "canonical source quotes remain in liquidity.exit_mark; no oracle/par substitution"
       }
     }
