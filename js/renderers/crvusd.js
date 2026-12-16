@@ -17,6 +17,40 @@
  */
 
 var CrvUSDRenderer = {
+    _operatorRecoveryPanel(data) {
+        var r = (data.asset_specific || {}).operator_recovery_sensitivity;
+        var base = '<div class="panel" data-crvusd-operator-recovery><div class="panel-title">Hypothetical operator recovery</div>';
+        var absent = '<p>No qualified current scenario supplied. Operator recovery remains unmeasured; no recovery value is added to the displayed collateral ratios.</p></div>';
+        if (!r || r.schema_version !== 'crvusd-operator-recovery/1' || r.status !== 'modeled') return base + absent;
+        var escape = function(v) { return String(v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+        var finite = function(v) { return typeof v === 'number' && Number.isFinite(v); };
+        var stamp = Date.parse(r.source_report_timestamp);
+        // Same selected report clock is required; global freshness retains its normal policy.
+        // Do not make a fresh scenario out of an older or independently mixed report.
+        if (!Number.isFinite(stamp) || Date.now() - stamp > 6 * 60 * 60 * 1000 || stamp - Date.now() > 5 * 60 * 1000 || r.source_report_timestamp !== data.timestamp ||
+                (data.freshness && ['stale','expired'].includes(data.freshness.status))) return base + '<p>Scenario source is stale or does not match the selected report. Current recovery sensitivity is withheld.</p></div>';
+        var debt = r.operator_deployed_debt_usd, denom = r.ex_pk_denominator_usd, collateral = r.legacy_collateral_usd;
+        var rows = r.scenarios;
+        if (![debt, denom, collateral].every(finite) || debt < 0 || denom <= 0 || collateral < 0 || !Array.isArray(rows) || rows.length !== 3) return base + absent;
+        var valid = rows.every(function(s, i) {
+            var f = [0, .5, 1][i];
+            return s && s.recovery_fraction === f && finite(s.credited_amount_usd) && finite(s.modeled_collateral_ratio_pct) &&
+                Math.abs(s.credited_amount_usd - debt * f) < .02 &&
+                Math.abs(s.modeled_collateral_ratio_pct - (collateral + debt * f) / denom * 100) < .00001;
+        });
+        if (!valid) return base + absent;
+        var breakEven = r.break_even_recovery_fraction;
+        if (debt > 0 && (!finite(breakEven) || Math.abs(breakEven - (denom - collateral) / debt) > .000001)) return base + absent;
+        var breakText = debt === 0 ? 'Undefined: no deployed operator debt.' :
+            (breakEven * 100).toFixed(2) + '% modeled recovery; ' + (collateral >= denom ? 'par already covered before modeled recovery.' : collateral + debt >= denom ? 'within the modeled 0–100% range.' : 'outside the modeled 0–100% range.');
+        return base + '<p class="text-sm">Both displayed collateral ratios exclude operator loan recovery while deployed operator debt is included. These scenarios credit hypothetical recovery of that debt, with the ex-PegKeeper denominator unchanged. No operator collateral is added.</p>' +
+            '<div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Recovery assumption</th><th>Hypothetical credit</th><th>Modeled ex-PK coverage</th></tr></thead><tbody>' +
+            rows.map(function(s) { return '<tr><td>' + (s.recovery_fraction * 100) + '%</td><td>' + CommonRenderer.formatCurrency(s.credited_amount_usd) + '</td><td>' + s.modeled_collateral_ratio_pct.toFixed(2) + '%</td></tr>'; }).join('') +
+            '</tbody></table></div><p class="text-sm">Break-even: ' + breakText + '</p><p class="text-xs text-slate-500">Report: ' + escape(r.source_report_timestamp) +
+            '. Component-specific operator clock is unavailable; synchronized observations are not established. Recovery, realizable collateral and funded cash remain unverified. This model does not establish redemption capacity.</p></div>';
+    },
+
+
 
     render(data) {
         var container = document.getElementById('asset-specific-panels');
@@ -125,7 +159,7 @@ var CrvUSDRenderer = {
 
             html += '<div class="panel">' +
                 '<div class="panel-title">Collateral Breakdown</div>' +
-                '<p class="text-sm text-slate-500 mb-3">Conservative CR: <span class="font-bold ' + consCls + '">' + CommonRenderer.formatPercent(s.collateral_ratio, 1) + '</span> &nbsp;·&nbsp; Inclusive CR: <span class="font-bold ' + inclCls + '">' + CommonRenderer.formatPercent(s.inclusive_cr, 1) + '</span>. Conservative drops PegKeeper debt from supply and PK pool stables from collateral; inclusive counts both. PK pool stables are LP-owned (not protocol-owned) — they defend the peg via arbitrage but aren\'t a redemption-style backing claim.</p>' +
+                '<p class="text-sm text-slate-500 mb-3">Conservative CR: <span class="font-bold ' + consCls + '">' + CommonRenderer.formatPercent(s.collateral_ratio, 1) + '</span> &nbsp;·&nbsp; Inclusive CR: <span class="font-bold ' + inclCls + '">' + CommonRenderer.formatPercent(s.inclusive_cr, 1) + '</span>. Both ratios exclude operator loan recovery while deployed operator debt is included. Conservative drops PegKeeper debt from supply and PK pool stables from collateral; inclusive counts both. PK pool stables are LP-owned (not protocol-owned) — they defend the peg via arbitrage but aren\'t a redemption-style backing claim.</p>' +
                 // ⚠️ "incl. PegKeeper" IS LOAD-BEARING, not a nicety: this column divides by
                 // total_backing_inclusive (276.97M) while the Dependencies list divides the
                 // SAME YB numerator by total_backing (249.29M), which is why one says 37.4%
@@ -138,6 +172,8 @@ var CrvUSDRenderer = {
                 '<tr class="font-bold border-t-2 border-slate-200"><td>Total Backing (inclusive)</td><td class="text-right font-mono">' + CommonRenderer.formatCurrency(inclusiveTotal) + '</td><td class="text-right">100%</td></tr>' +
                 '</tbody></table></div>';
         }
+
+        html += this._operatorRecoveryPanel(data);
 
         var ladder = ((data.liquidity || {}).exit_mark || {}).quotes || {};
         var quoteRows = Object.values(ladder).filter(function(row) {

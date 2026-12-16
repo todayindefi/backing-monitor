@@ -3582,6 +3582,7 @@ const CommonRenderer = {
 
     // --- per-axis ratings ---
     pegRating(data, history) {
+        if (history && history.reference_history && history.reference_history.kind === "oracle_reference") return null;
         var th = this._axisThresholds(data).peg.abs_dev_pct;
         // Prefer 7-day average absolute deviation when peg-history is available;
         // else the latest premium/discount magnitude (As-built: history lives in
@@ -3595,6 +3596,7 @@ const CommonRenderer = {
 
     // Tooltip text for the peg chip: what the band was computed FROM.
     pegRatingBasisNote(data, history) {
+        if (history && history.reference_history && history.reference_history.kind === "oracle_reference") return "Oracle-reference history with unknown upstream clocks; no market-stability rating derived.";
         var b = this._pegDevBasis(data, history, 7);
         if (b.value == null) return null;
         var head = (b.basis === '7d')
@@ -7807,6 +7809,8 @@ const CommonRenderer = {
         // about fair value and strong evidence about exit cost." That is the
         // interpretation of the number directly above it, and it was published
         // and unrendered.
+        var referenceHistoryNote = history && history.reference_history && history.reference_history.schema_version === 'bm-reference-history/1'
+            ? '<p class="text-sm text-slate-500" data-reference-history>' + this._escapeAttr(history.reference_history.label) + ': ' + this._escapeAttr(history.reference_history.qualification) + '</p>' : '';
         var pegNote = peg.note
             ? '<div class="text-xs text-slate-500 mt-3" style="line-height:1.5;">' +
               this._escapeAttr(peg.note) + '</div>'
@@ -7837,7 +7841,7 @@ const CommonRenderer = {
                 metricRow +
                 pegNote +
                 histCoverage +
-                chartBlock +
+                referenceHistoryNote + chartBlock +
             '</div>';
 
         if (hasHist) {
@@ -8036,7 +8040,7 @@ const CommonRenderer = {
         window._pegChart = new Chart(ctx, {
             type: 'line',
             data: { labels: labels, datasets: [{
-                label: isPct ? 'Deviation' : (isSelfNav ? 'NAV' : 'Market price'),
+                label: history.reference_history && history.reference_history.kind === 'oracle_reference' ? 'Oracle reference (not market price)' : (isPct ? 'Deviation' : (isSelfNav ? 'NAV' : 'Market price')),
                 data: series,
                 borderColor: '#6366f1',
                 backgroundColor: 'rgba(99, 102, 241, 0.06)',
