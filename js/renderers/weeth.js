@@ -1,6 +1,7 @@
 /** Ethereum-only review. Native ETH quantities never wear USD labels. */
 var WeethRenderer = {
     preRender: function(data) {
+        if(data.peg){data.peg.premium_discount_pct=null;data.peg.comparison_status="withheld_cross_basis_ETH_vs_eETH";}
         data.peg.chart_window_days=7;
         data.peg.chart_min_points=2;
         data.backing.backing_score_display='authored';
@@ -19,12 +20,15 @@ var WeethRenderer = {
             if (Number.isFinite(age) && age>86400000) return ' · aged over 24h';
             return lane === 'oracle' ? ' · dated oracle, live freshness unverified' : '';
         };
+        var refHistory=(history || {}).reference_history;
+        var qualifiedReference=refHistory && refHistory.schema_version==='bm-reference-history/1';
+        var archivedReference=qualifiedReference ? '<details data-weeth-reference-archive><summary>Stored historical reference archive · source basis unverified</summary>'+note('Original values and tracker timestamps are retained below. Archive column names are legacy fields; per-row units and source versions are unavailable. No cross-column discount or stability comparison is established.')+'<div style="max-height:320px;overflow:auto"><table class="data-table"><thead><tr><th>Original timestamp</th><th>Legacy reference value</th><th>Legacy accounting value</th></tr></thead><tbody>'+((history.entries || []).concat(history.superseded_observations || [])).map(function(r){return '<tr><td>'+CommonRenderer._escapeAttr(r.timestamp)+'</td><td>'+CommonRenderer._escapeAttr(String(r.peg_market_price))+'</td><td>'+CommonRenderer._escapeAttr(String(r.peg_theoretical_price))+'</td></tr>';}).join('')+'</tbody></table></div></details>' : '';
         var sourceTime=((b.deployments || [])[0] || {}).measured_at;
         slot('axis-peg-body',panel('ETH-denominated price and reference',f.metrics([
-            ['Oracle reference',p.market_price,'ETH / weETH',8],['Contract conversion',p.nav,'eETH / weETH',8],['Oracle / claim comparison',p.premium_discount_pct,'%',5]])+
+            ['Oracle reference',p.market_price,'ETH / weETH',8],['Contract conversion',p.nav,'eETH / weETH',8],['Oracle / claim comparison',qualifiedReference ? null : p.premium_discount_pct,'%',5]])+
             note('Contract rate is an eETH claim; comparing it with the ETH oracle assumes eETH tracks ETH. Neither is a cash guarantee.')+
             details('Price sources and independent clocks',note(p.nav_source || 'Rate source unavailable')+note('Rate: '+p.nav_as_of)+note(p.market_price_source || 'Market source unavailable')+note('Oracle updated: '+p.market_price_as_of)+note(p.nav_basis || '')))+
-            panel('Price history · trailing 7 days', '<div class="fxsave-price-chart-wrap"><canvas id="weeth-price-chart" aria-label="weETH ETH oracle reference and eETH contract rate"></canvas></div>'+note((freshness.history === 'last_good' ? 'Last-good chart history retained. New per-point oracle or quote clocks were unavailable. ' : '')+
+            panel('Reference observations · separate bases', (qualifiedReference ? '<p data-reference-history>'+CommonRenderer._escapeAttr(refHistory.qualification)+'</p>'+archivedReference : '')+ '<div class="fxsave-price-chart-wrap"><canvas id="weeth-price-chart" aria-label="weETH ETH oracle reference and eETH contract rate"></canvas></div>'+note((freshness.history === 'last_good' ? 'Last-good chart history retained. New per-point oracle or quote clocks were unavailable. ' : '')+
                 'Original producer clocks retained. ETH units, not dollar prices; gaps are not interpolated.')));
         slot('backing-extra-panels',panel('Share claim accounting · Ethereum',f.metrics([
             ['Share supply',b.total_supply,'weETH shares',2],['Represented claim',b.total_assets,'eETH claim units',2],['eETH pool token supply',b.eeth_total_supply,'eETH',2],['Wrapped share of eETH units',b.wrapped_share_pct,'%',3]])+
@@ -66,7 +70,7 @@ var WeethRenderer = {
             note('Independent cash/backing coverage and complete controls are not established. Remote supplies, liquidity and grades are excluded.')+
             details('Accepted version and source clocks',note((data.transport || {}).assessment_version || 'Assessment version unavailable')+note((data.transport || {}).evidence_version || 'Evidence version unavailable'))));
         var cards=document.querySelectorAll('#summary-cards .summary-card'),specs=[
-            ['Stability / NAV',n(p.premium_discount_pct,4)+'%','vs eETH conversion reference',p.volatility_score],
+            ['Stability / NAV','Comparison withheld','ETH oracle and eETH claim have separate bases',p.volatility_score],
             ['Backing','eETH claim','Independent recovery unverified',b.backing_score],
             ['Liquidity & exit',Number.isFinite(depth50.depth_eth) ? (depth50.shape==='floor' ? '≥' : '')+n(depth50.depth_eth,0)+' ETH' : 'Not measured','50 bps marginal impact · '+(depth50.shape || 'unmeasured'),l.liquidity_score],
             ['Dependencies','Staking / queue','Protocol and validator exposures',(data.dependencies || {}).underlying_score],
@@ -84,11 +88,13 @@ var WeethRenderer = {
     chart:function(history){
         var canvas=document.getElementById('weeth-price-chart');if(!canvas)return;
         var rows=((history || {}).entries || []).filter(function(r){var stamp=String(r.timestamp);var t=Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(stamp) ? stamp : stamp+'Z');return t>=Date.now()-7*86400000 && t<=Date.now();});
-        if(rows.length<2 || typeof Chart==='undefined'){canvas.parentElement.textContent='Insufficient eligible observations or chart library unavailable; no reserve-coverage history is inferred.';return;}
+        var ref=(history || {}).reference_history;
+        if(ref && ref.plot_current_only) rows=((history || {}).entries || []).filter(function(r){return ref.plot_timestamps.includes(r.timestamp);}).sort(function(a,b){return Date.parse(a.timestamp)-Date.parse(b.timestamp);});
+        if(rows.length<(ref && ref.plot_current_only ? 1 : 2) || typeof Chart==='undefined'){canvas.parentElement.textContent='Insufficient eligible observations or chart library unavailable; no reserve-coverage history is inferred.';return;}
         if(window._weethPriceChart)window._weethPriceChart.destroy();
         var dark=document.body.classList.contains('dark'),ink=dark?'#cbd5e1':'#475569';
         window._weethPriceChart=new Chart(canvas,{type:'line',data:{labels:rows.map(function(r){return r.timestamp.slice(5,10);}),datasets:[
-            {label:'Oracle reference · ETH/weETH',data:rows.map(function(r){return r.peg_market_price;}),borderColor:'#6366f1',pointRadius:1,spanGaps:false},
-            {label:'Contract claim · eETH/weETH',data:rows.map(function(r){return r.peg_theoretical_price;}),borderColor:ink,borderDash:[6,4],pointRadius:1,spanGaps:false}]},options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{ticks:{color:ink,maxTicksLimit:4}},y:{title:{display:true,text:'ETH reference units / share',color:ink},ticks:{color:ink}}},plugins:{legend:{labels:{color:ink}}}}});
+            {label:'Oracle reference · ETH/weETH',data:rows.map(function(r){return r.peg_market_price;}),borderColor:'#6366f1',pointRadius:ref && ref.plot_current_only ? 4 : 1,showLine:!(ref && ref.plot_current_only),spanGaps:false},
+            ...(ref && ref.plot_current_only ? [] : [{label:'Contract claim · eETH/weETH',data:rows.map(function(r){return r.peg_theoretical_price;}),borderColor:ink,borderDash:[6,4],pointRadius:1,spanGaps:false}])] },options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{ticks:{color:ink,maxTicksLimit:4}},y:{title:{display:true,text:'ETH reference units / share',color:ink},ticks:{color:ink}}},plugins:{legend:{labels:{color:ink}}}}});
     }
 };

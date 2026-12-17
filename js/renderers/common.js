@@ -1880,7 +1880,7 @@ const CommonRenderer = {
             ? 'No current premium/discount observation is published.'
             : 'Latest premium/discount: ' + this.pegPctText(pct, 3) + '.';
         return '<span class="axis-rating ' + cls + '" title="' +
-            this._escapeAttr(title) + '">Current · ' + label + '</span>';
+            this._escapeAttr(title) + '">' + (pct == null ? 'Current observation unavailable' : 'Current · ' + label) + '</span>';
     },
 
     _pegBandChipHtml(data, history) {
@@ -7928,6 +7928,8 @@ const CommonRenderer = {
             return null;
         }
         var all = chartEntries.filter(function(e) { return e[field] != null; });
+        var referenceOnly = history.reference_history && history.reference_history.plot_current_only === true;
+        if (referenceOnly) all = all.filter(function(e) { return history.reference_history.plot_timestamps.includes(e.timestamp); });
         var configuredWindow = data.peg && Number(data.peg.chart_window_days);
         var win = (windowDays === null) ? null
             : (typeof windowDays === 'number' ? windowDays
@@ -8010,7 +8012,7 @@ const CommonRenderer = {
         // NO per-row theoretical in 2,159 rows, so the fix that works for apyUSD
         // cannot work for it. A wrong reference line is worse than none.
         var referenceField = data.peg.chart_reference_field || 'peg_theoretical_price';
-        var theoSeries = plotRows.map(function(e) { return e[referenceField] == null ? null : e[referenceField]; });
+        var theoSeries = plotRows.map(function(e) { return referenceOnly || e[referenceField] == null ? null : e[referenceField]; });
         var theoCount = theoSeries.filter(function(v) { return v != null; }).length;
         var theoDistinct = {};
         theoSeries.forEach(function(v) { if (v != null) theoDistinct[v] = 1; });
@@ -8034,14 +8036,14 @@ const CommonRenderer = {
         // series with "no reference drawn", the one outcome this block calls worse
         // than none.
         var parAt = (typeof parLevel === 'number') ? parLevel : (Math.abs(nav - 1) < 1e-9 ? 1 : null);
-        var isPar = !isPct && !hasTheo && !isSelfNav && parAt != null;
+        var isPar = !referenceOnly && !isPct && !hasTheo && !isSelfNav && parAt != null;
         var noReference = !isPct && !hasTheo && !isPar && !isSelfNav;
 
         if (window._pegChart) window._pegChart.destroy();
         window._pegChart = new Chart(ctx, {
             type: 'line',
             data: { labels: labels, datasets: [{
-                label: history.reference_history && history.reference_history.kind === 'oracle_reference' ? 'Oracle reference (not market price)' : (isPct ? 'Deviation' : (isSelfNav ? 'NAV' : 'Market price')),
+                label: history.reference_history && history.reference_history.kind === 'oracle_reference' ? (history.reference_history.label || 'Oracle reference (not market price)') : (isPct ? 'Deviation' : (isSelfNav ? 'NAV' : 'Market price')),
                 data: series,
                 borderColor: '#6366f1',
                 backgroundColor: 'rgba(99, 102, 241, 0.06)',

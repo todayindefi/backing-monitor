@@ -22,6 +22,11 @@ var GHORenderer = {
         var detail = (data.asset_specific || {}).gho;
         if (!detail || detail.schema_version !== 'gho-preview-detail/1') return;
         var self = this;
+        var measuredNow=(data.asset_specific || {}).gho_backing;
+        var issuance=measuredNow && measuredNow.issuance;
+        var oldSupply=document.getElementById('gho-current-issuance');if(oldSupply)oldSupply.remove();
+        var cards=document.getElementById('summary-cards');
+        if(cards && issuance && issuance.reconciliation_status==='exact' && issuance.total_supply_gho!=null && Array.isArray(issuance.facilitators)) cards.insertAdjacentHTML('afterend','<div id="gho-current-issuance" data-gho-current-issuance>'+this._panel('Ethereum issuance · dated native reconciliation','<p><strong>'+this._n(issuance.total_supply_gho)+' GHO</strong> origin supply reconciles across '+issuance.facilitators.length+' facilitators at block '+this._e(measuredNow.block_number)+', '+this._e(measuredNow.as_of)+'. Remote representations are not added.</p><p>Independent collateral coverage remains unknown. Issuance and accounting claims are not recoverable collateral or funded redemption capacity. Price upstream update time unavailable; no current market observation is established.</p>')+'</div>');
         // One clear, visible measurement gap for each axis. No historical
         // judgment is turned into a fresh warning or an automatic score.
         ['peg', 'backing', 'liquidity', 'dependencies', 'contract', 'issuer'].forEach(function(axis) {
@@ -70,7 +75,7 @@ var GHORenderer = {
         // The shared frame labels the unknown reference generically as NAV.
         // Here the source explicitly declares fixed par; name that reference.
         var heading = document.querySelector('#axis-peg-head .axis-sub');
-        if (heading) heading.textContent = 'Recorded market observations versus $1 USD par';
+        if (heading) heading.textContent = 'Oracle-reference observations versus $1 target; market freshness unverified';
         // Absence of an authored risk-flag feed is not a clean risk finding.
         var flags = document.getElementById('risk-flags');
         if (flags) flags.textContent = 'No current producer risk-flag assessment is integrated.';

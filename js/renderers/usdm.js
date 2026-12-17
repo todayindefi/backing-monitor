@@ -126,6 +126,11 @@ var USDmRenderer = {
     preRender: function(data, history) {
         var specific = data.asset_specific || {};
         if (specific.type !== 'fiat-stable-reserve-backed') return;
+        if(history && history.schema_version==='usdm-monad-reference-history/1') {
+            history.reference_history={schema_version:'bm-reference-history/1',kind:'oracle_reference',label:'Mento venue reference · USD per Monad USDm',qualification:'Sparse Mento getAmountOut venue-reference observations, with original quote clocks. Self-referential pool pricing is not independent market discovery, backing or executable depth. Gaps are not interpolated; no independent stability band is derived.'};
+            history.coverage_gaps=[];
+            history.entries.forEach(function(r,i){if(i && Date.parse(r.timestamp)-Date.parse(history.entries[i-1].timestamp)>90*60000) history.coverage_gaps.push({from:history.entries[i-1].timestamp,to:r.timestamp});});
+        }
         var s = data.summary;
         if (!s) return;
 
@@ -327,8 +332,8 @@ var USDmRenderer = {
             data.backing.collateral_ratio = null;
             data.backing.surplus_deficit = null;
             specific.card_overrides = {};
-            if(history && Array.isArray(history.entries)) history.entries.forEach(function(e){
-                e.collateral_ratio=null;e.collateral_ratio_alt=null;e.stable_only_coverage_ratio=null;
+            [history,history && history._backing_history].forEach(function(series){
+                if(series && Array.isArray(series.entries)) series.entries.forEach(function(e){e.collateral_ratio=null;e.collateral_ratio_alt=null;e.stable_only_coverage_ratio=null;});
             });
             specific.chart_title='Coverage history withheld — incomplete reserve identity and classification';
         }
