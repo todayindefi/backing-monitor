@@ -21,6 +21,7 @@ var GHORenderer = {
     render: function(data, history) {
         var detail = (data.asset_specific || {}).gho;
         if (!detail || detail.schema_version !== 'gho-preview-detail/1') return;
+        if(typeof CoverageInventory!=="undefined") CoverageInventory.load("gho");
         var self = this;
         var measuredNow=(data.asset_specific || {}).gho_backing;
         var issuance=measuredNow && measuredNow.issuance;
@@ -42,7 +43,9 @@ var GHORenderer = {
             '<p class="text-sm">' + this._e(detail.price_clock_note) + '</p>' +
             '<p class="text-xs text-slate-500">Tracker row: ' + this._e(detail.row_observed_at || 'not supplied') + '</p>'));
         var exit = document.getElementById('section-liquidity');
-        if (exit) {
+        if (exit && detail.token_exit_quotes && typeof CoverageInventory!=="undefined") {
+            exit.insertAdjacentHTML("beforeend",CoverageInventory.quoteHtml(detail.token_exit_quotes));
+        } else if (exit) {
             var rows = detail.quotes || [];
             exit.insertAdjacentHTML('beforeend', this._panel('Observed GHO → USDC quotes',
                 '<p class="text-xs text-slate-500">Observed: ' + this._e(detail.quote_observed_at || 'not supplied') +
@@ -186,6 +189,11 @@ var GHORenderer = {
             this._e(oldIssuer.as_of), '<p class="text-sm">' + this._e(oldIssuer.summary) + '</p><p class="text-xs text-slate-500">' +
             this._e(oldIssuer.source) + '</p>'));
         this._standardLayout(data);
+        if(detail.token_exit_quotes){
+            document.querySelectorAll('#axis-liquidity-body p').forEach(function(node){if(node.textContent.includes('No sized secondary-exit quotes'))node.textContent='Dated secondary token-output quotes are shown below. They do not establish funded depth or primary-redemption capacity.';});
+            var quoteClock=document.querySelector('#axis-liquidity-head .axis-clock');
+            if(quoteClock){quoteClock.textContent='Dated quotes · separate inventory clocks';quoteClock.title='Request, receipt and provider clocks are shown below. This does not renew backing, inventory or authority observations.';}
+        }
         return this._coverageChart(data);
     },
     _standardLayout: function(data) {
@@ -196,7 +204,7 @@ var GHORenderer = {
             contract: 'Contract and admin scope limits', issuer: 'Issuer provenance and historical assessment'};
         Object.keys(headings).forEach(function(axis) {
             var section = document.getElementById('section-' + axis);
-            var panels = Array.from(section.children).filter(function(node) { return node.classList.contains('gho-detail'); });
+            var panels = Array.from(section.children).filter(function(node) { return node.classList.contains('gho-detail') && !node.hasAttribute('data-gho-token-exit-quotes'); });
             if (!panels.length) return;
             var disclosure = document.createElement('details');
             disclosure.className = 'panel gho-evidence';

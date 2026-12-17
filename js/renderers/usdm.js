@@ -335,7 +335,7 @@ var USDmRenderer = {
             [history,history && history._backing_history].forEach(function(series){
                 if(series && Array.isArray(series.entries)) series.entries.forEach(function(e){e.collateral_ratio=null;e.collateral_ratio_alt=null;e.stable_only_coverage_ratio=null;});
             });
-            specific.chart_title='Coverage history withheld — incomplete reserve identity and classification';
+            specific.chart_title='Coverage history withheld — incomplete valuation and liability perimeter';
         }
     },
 
@@ -343,7 +343,7 @@ var USDmRenderer = {
         var b=data.backing||{},q=b.classification_exclusion_diagnostic;
         if(!q || q.status!=='measured_scope_excludes_unclassified_identity_gap_not_solvency')return '';
         var e=CommonRenderer._escapeAttr;
-        return '<section class="panel" id="usdm-model-qualification"><div class="panel-title">Stable-denominated coverage unavailable — collateral identity unresolved</div><p class="text-sm">The material unclassified reserve row is excluded from the classified subset. That subset is not complete reserve coverage or a proven shortfall. Exact chain/token and representation binding remain unresolved; the Ethereum canonical profile does not establish another chain’s claim.</p><p class="text-sm mt-2">No conditional replacement ratio or extra gross assets are selected. Gross reserve / all Mento debt and gross reserve / full USDm supply retain different denominators. LP exclusions and the reserve-backed versus CDP debt split remain separate limitations.</p><details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Dated exclusion diagnostic — not the current coverage headline</summary><p class="text-sm mt-2">Classified subset '+CommonRenderer.formatCurrency(q.classified_subset_usd)+'; unresolved bucket '+CommonRenderer.formatCurrency(q.unclassified_bucket_usd)+'. Legacy subset ratio '+e(q.stable_only_over_all_mento_debt_pct)+'%, observation '+e(q.original_financial_as_of)+'. This is not a conservative loss estimate or a complete solvency ratio.</p></details></section>';
+        return '<section class="panel" id="usdm-model-qualification"><div class="panel-title">Stable-denominated coverage unavailable — dated source classification</div><p class="text-sm">The legacy source model excluded a material reserve row from its classified subset. That subset is not complete reserve coverage or a proven shortfall. The separately dated Celo inventory disclosure binds the exact token and wallets; it does not retroactively change earlier marks or restore a complete denominator.</p><p class="text-sm mt-2">No conditional replacement ratio or extra gross assets are selected. Gross reserve / all Mento debt and gross reserve / full USDm supply retain different denominators. LP exclusions and the reserve-backed versus CDP debt split remain separate limitations.</p><details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">Dated exclusion diagnostic — not the current coverage headline</summary><p class="text-sm mt-2">Classified subset '+CommonRenderer.formatCurrency(q.classified_subset_usd)+'; excluded bucket as recorded '+CommonRenderer.formatCurrency(q.unclassified_bucket_usd)+'. Legacy subset ratio '+e(q.stable_only_over_all_mento_debt_pct)+'%, observation '+e(q.original_financial_as_of)+'. This is not a conservative loss estimate or a complete solvency ratio.</p></details></section>';
     },
 
     // ============================================================
@@ -366,6 +366,7 @@ var USDmRenderer = {
         html += USDmRenderer._renderDataIntegrity(specific);
 
         container.innerHTML = html;
+        if(typeof CoverageInventory!=="undefined") CoverageInventory.load("usdm");
         var contracts = document.getElementById('contract-extra-panels');
         if (contracts) contracts.innerHTML = USDmRenderer._renderGovernance(specific.governance_state || {});
         var deps = document.getElementById('dependencies-extra-panels');
@@ -407,7 +408,7 @@ var USDmRenderer = {
     // §1 Headline Card
     // ============================================================
     _renderHeadlineCard: function(specific, s) {
-        if(specific.reserve_classification_incomplete) return '<div class="panel" data-usdm-coverage-withheld><div class="panel-title">Reserve accounting · coverage withheld</div><p>Current reserve identity and classification are incomplete. No complete collateral ratio, surplus/deficit or derived health band is established. Gross Mento-wide and classified-subset observations remain diagnostics, not USDm holder coverage. The issuer full reserve scope may include LP collateral outside the measured legs.</p></div>';
+        if(specific.reserve_classification_incomplete) return '<div class="panel" data-usdm-coverage-withheld><div class="panel-title">Reserve accounting · coverage withheld</div><p>Stable-denominated valuation, reserve classification and liability-perimeter reconciliation remain incomplete. No complete collateral ratio, surplus/deficit or derived health band is established. Gross Mento-wide and classified-subset observations remain diagnostics, not USDm holder coverage. The issuer full reserve scope may include LP collateral outside the measured legs.</p></div>';
         var agg = specific.aggregate || {};
         var cb = agg.custodian_breakdown_corrected || agg.custodian_breakdown || {};
         var eth = specific.ethereum_state || {};
