@@ -5056,6 +5056,7 @@ const CommonRenderer = {
     },
 
     backingRating(data) {
+        if (data.backing && data.backing.coverage_withheld === true) return null;
         // ⚠️ FIXING THE TILE AND LEAVING THE SCORE IS HALF A FIX, AND THE SCORE IS WHAT
         // THE TOP ROW COMPARES ACROSS ASSETS. Caught by running the branch above against
         // three feed shapes: with the blended 110.7% present the VALUE rendered correctly

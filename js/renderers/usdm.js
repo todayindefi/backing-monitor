@@ -141,10 +141,12 @@ var USDmRenderer = {
         // explicit asset list, never from the value's magnitude.
         s.collateral_ratio = CommonRenderer.normalizeCollateralRatio(
             s.collateral_ratio, 'usdm', s);
+        s.collateral_ratio_scale = 'percent';
         if (history && Array.isArray(history.entries)) {
             history.entries.forEach(function(e) {
                 e.collateral_ratio = CommonRenderer.normalizeCollateralRatio(
                     e.collateral_ratio, 'usdm', e);
+                e.collateral_ratio_scale = 'percent';
             });
         }
 
@@ -317,6 +319,19 @@ var USDmRenderer = {
             specific.chart_dataset_label = 'Historical gross ratio · source scope';
             specific.chart_alt_dataset_label = 'Historical classified subset · incomplete';
         }
+        if (specific.reserve_classification_incomplete) {
+            data.backing.coverage_withheld = true;
+            s.collateral_ratio = null;
+            s.surplus_deficit = null;
+            s.collateral_ratio_alt = {label:'Coverage withheld',value:null,is_currency:false};
+            data.backing.collateral_ratio = null;
+            data.backing.surplus_deficit = null;
+            specific.card_overrides = {};
+            if(history && Array.isArray(history.entries)) history.entries.forEach(function(e){
+                e.collateral_ratio=null;e.collateral_ratio_alt=null;e.stable_only_coverage_ratio=null;
+            });
+            specific.chart_title='Coverage history withheld — incomplete reserve identity and classification';
+        }
     },
 
     _renderModelQualification: function(data) {
@@ -387,6 +402,7 @@ var USDmRenderer = {
     // §1 Headline Card
     // ============================================================
     _renderHeadlineCard: function(specific, s) {
+        if(specific.reserve_classification_incomplete) return '<div class="panel" data-usdm-coverage-withheld><div class="panel-title">Reserve accounting · coverage withheld</div><p>Current reserve identity and classification are incomplete. No complete collateral ratio, surplus/deficit or derived health band is established. Gross Mento-wide and classified-subset observations remain diagnostics, not USDm holder coverage. The issuer full reserve scope may include LP collateral outside the measured legs.</p></div>';
         var agg = specific.aggregate || {};
         var cb = agg.custodian_breakdown_corrected || agg.custodian_breakdown || {};
         var eth = specific.ethereum_state || {};
