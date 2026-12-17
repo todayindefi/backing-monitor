@@ -88,6 +88,33 @@ class IssuerEditorialProjection(unittest.TestCase):
                              'unavailable_selected_editorial')
             self.assertNotIn(folder, json.dumps(feed))
 
+    def test_explicit_editorial_only_profile_and_hash_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'source.json'
+            source.write_text(json.dumps(self.document))
+            selected = dict(self.selection, source_path=str(source), sha256=hashlib.sha256(source.read_bytes()).hexdigest())
+            feed = {'component_profiles': {}}
+            add_editorials(feed, {'reviewed_issuer_editorials': [selected]}, 'staging')
+            self.assertNotIn('example', feed['component_profiles'])
+            selected['editorial_only_profile'] = True
+            add_editorials(feed, {'reviewed_issuer_editorials': [selected]}, 'staging')
+            profile = feed['component_profiles']['example']
+            self.assertEqual(profile['facts'], [])
+            self.assertEqual(profile['entities'], [])
+            self.assertNotIn('score', profile)
+            self.assertEqual(profile['issuer_editorial']['summary']['text'], self.editorial['summary']['text'])
+            source.write_text(source.read_text() + ' ')
+            add_editorials(feed, {'reviewed_issuer_editorials': [selected]}, 'staging')
+            self.assertNotIn('issuer_editorial', profile)
+
+    def test_individual_document_checks_are_preserved(self):
+        self.editorial['summary']['source_checks'] = [dict(url='https://example.org/terms', checked='2026-11-02', key='terms')]
+        result = public_editorial(self.document, self.selection, 'staging')
+        self.assertEqual(result['summary']['source_checks'], self.editorial['summary']['source_checks'])
+        self.editorial['summary']['source_checks'][0]['url'] = 'file:///private'
+        with self.assertRaises(ValueError):
+            public_editorial(self.document, self.selection, 'staging')
+
     def test_unselected_assets_are_unchanged(self):
         feed = {'component_profiles': {'other': {'facts': [], 'score': 5.5}}}
         original = copy.deepcopy(feed)

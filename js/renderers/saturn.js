@@ -2496,7 +2496,7 @@ var SaturnRenderer = {
             );
         }
         if (slug === 'susdat' && specific.trust_stack && specific.trust_stack.deposit_fee_bps != null) {
-            rows += row('Deposit fee', '<span class="font-mono">' + specific.trust_stack.deposit_fee_bps + ' bps</span>', '');
+            rows += row('Legacy deposit-fee reading · not current', '<span class="font-mono">' + specific.trust_stack.deposit_fee_bps + ' bps</span>', 'Snapshot clock unavailable here. Later dated fee-change observations are listed in the issuer disclosure; do not use this legacy value before signing.');
         }
         if (slug === 'susdat' && specific.trust_stack && specific.trust_stack.min_withdrawal_usdat != null) {
             rows += row('Min withdrawal', '<span class="font-mono">' + specific.trust_stack.min_withdrawal_usdat + ' USDat</span>', '');

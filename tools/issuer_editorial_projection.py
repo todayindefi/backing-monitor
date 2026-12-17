@@ -86,6 +86,14 @@ def public_editorial(document, selection, release_scope='production'):
         clean_summary = {'text': summary['text'], 'status': summary['status'],
                          'source_urls': links(summary.get('source_urls')),
                          **date_fields(summary, DATES)}
+        checks=summary.get('source_checks')
+        if checks is not None:
+            require(isinstance(checks,list) and len(checks)<=32,'Invalid per-source checks')
+            clean_summary['source_checks']=[]
+            for row in checks:
+                require(isinstance(row,dict) and isinstance(row.get('checked'),str),'Invalid per-source clock')
+                links([row.get('url')])
+                clean_summary['source_checks'].append({k:row[k] for k in ('url','checked','key') if isinstance(row.get(k),str)})
     require(clean_coverage['summary']['state'] != 'available' or clean_summary is not None,
             'Available summary missing')
     require(clean_coverage['summary']['state'] != 'checked_empty',
@@ -134,7 +142,13 @@ def add_editorials(feed, policy, release_scope='production'):
         asset = selection['asset_slug']
         profile = feed.get('component_profiles', {}).get(asset)
         if profile is None:
-            continue
+            if selection.get('editorial_only_profile') is not True:
+                continue
+            profile={'project_slug':selection['project'],'component_slug':selection['component'],
+                     'name':selection.get('display_name',asset),'status':'unavailable_selected_source',
+                     'entities':[],'facts':[],'coverage':{'documentary_scope':{'state':'selected_editorial_only','meaning':'Only the cleared summary, terms and selected dated events; no family facts or scores inherited.'}},
+                     'editorial_only':True,'profile_checked':None,'handback_checked':selection.get('reviewed_at')}
+            feed.setdefault('component_profiles',{})[asset]=profile
         profile.pop('issuer_editorial', None)
         marker = {'status': 'unavailable_selected_editorial', 'source_owner': 'DeFiAnalyst',
                   'project': selection['project'], 'component': selection['component'],
@@ -149,6 +163,7 @@ def add_editorials(feed, policy, release_scope='production'):
             profile['issuer_editorial'] = public_editorial(json.loads(raw), selection,
                                                          release_scope)
             marker['status'] = 'available_selected_editorial'
+            if profile.get('editorial_only'): profile['status']='available_selected_fields'
         except (OSError, ValueError, TypeError, KeyError):
             # No file paths, raw errors or private fallback in the public payload.
             marker['reason'] = 'Selected editorial unavailable, changed or uncleared for this view'

@@ -326,6 +326,15 @@ var USDmRenderer = {
         }
         if (specific.reserve_classification_incomplete) {
             data.backing.coverage_withheld = true;
+            var qualification='Coverage withheld: valuation, stable eligibility and liability scope remain incomplete. Dated token-inventory binding does not restore a complete ratio.';
+            data.backing.collateral_ratio_basis=qualification;
+            s.collateral_ratio_basis=qualification;
+            data.backing.surplus_deficit_basis='No complete surplus or deficit is established while valuation, stable eligibility and liability scope remain incomplete.';
+            s.surplus_deficit_basis=data.backing.surplus_deficit_basis;
+            data.risk_flags=(data.risk_flags || []).map(function(flag){
+                if(flag.type!=='reserve_classification_incomplete')return flag;
+                return Object.assign({},flag,{message:'Coverage remains withheld: valuation, stable eligibility and liability scope remain incomplete. The classified subset is not complete coverage or a proven shortfall; no replacement ratio is adopted.'});
+            });
             s.collateral_ratio = null;
             s.surplus_deficit = null;
             s.collateral_ratio_alt = {label:'Coverage withheld',value:null,is_currency:false};
@@ -602,7 +611,7 @@ var USDmRenderer = {
 
         return '<div class="panel">' +
             '<div class="panel-title">Reserve Composition by Bucket' + titleSuffix + '</div>' +
-            '<div class="text-xs text-slate-500 mb-3">Mento Reserve totals ' + CommonRenderer.formatCurrencyExact(total) + '. '+(classificationIncomplete ? 'Current stable-denominated coverage is unavailable because material collateral identity/classification is unresolved. Bucket totals do not supply a replacement ratio.' : 'The Volatile bucket (CELO + ETH + stETH) is separate from the classified stable-asset subset.')+'</div>' +
+            '<div class="text-xs text-slate-500 mb-3">Mento Reserve totals ' + CommonRenderer.formatCurrencyExact(total) + '. '+(classificationIncomplete ? 'Current stable-denominated coverage is unavailable because valuation, stable eligibility and liability scope remain incomplete. Bucket totals do not supply a replacement ratio.' : 'The Volatile bucket (CELO + ETH + stETH) is separate from the classified stable-asset subset.')+'</div>' +
             '<div class="flex h-4 rounded overflow-hidden bg-slate-200 mb-3">' + bar + '</div>' +
             '<table class="data-table">' +
                 '<thead><tr>' +
