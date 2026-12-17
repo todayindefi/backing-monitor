@@ -380,6 +380,7 @@ var SaturnRenderer = {
         html += '<div id="saturn-family-panel"></div>';
 
         container.innerHTML = html;
+        if (typeof ReviewedFinancialNotes!=="undefined" && slug==="susdat") ReviewedFinancialNotes.load(slug,"asset-specific-panels");
         if(slug==='usdat')SaturnRenderer._placeAxisRationales();
 
         SaturnRenderer._setupAnchorNav(slug);

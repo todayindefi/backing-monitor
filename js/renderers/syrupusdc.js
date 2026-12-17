@@ -762,6 +762,7 @@ var SyrupUSDCRenderer = {
         this._attachLoanTableSort();
         this._loadCushionHistory(data);
         this._loadCrossPoolFamily(data);
+        if (typeof ReviewedFinancialNotes!=="undefined" && data.asset_slug==="syrupusdc") ReviewedFinancialNotes.load(data.asset_slug,"liquidity-extra-panels");
     },
 
     // ⚠️ A SPOT CUSHION READ CANNOT SUPPORT A CLAIM ABOUT THE CUSHION, and both
