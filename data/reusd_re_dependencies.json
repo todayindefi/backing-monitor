@@ -9,7 +9,7 @@
         "name": "Re reinsurance book",
         "metric": "senior-tranche asset exposure",
         "source": "issuer disclosures",
-        "note": "The product itself; concentration here is the design, not a defect. \u26a0\ufe0f Off-chain reinsurance trusts and counterparties are NOT independently measurable from Ethereum state.",
+        "note": "The product itself; concentration here is the design, not a defect. ⚠️ Off-chain reinsurance trusts and counterparties are NOT independently measurable from Ethereum state.",
         "terminal": true,
         "kind": "real-world"
       },
@@ -21,29 +21,38 @@
         "source": "BM combined-program TVL with issuer-oracle component, plus exact Ethereum redemption contract",
         "note": "Combined composition is not senior-only allocation. sUSDe payout requires a separate route to USDe/USD. No historical percentage is presented as current.",
         "slug": "susde"
+      },
+      {
+        "name": "Re Protocol reUSDe (mezzanine)",
+        "slug": "reusde-re",
+        "address": "0xdDC0f880ff6e4e22E4B74632fBb43Ce4DF6cCC5a",
+        "metric": "Loss absorption ahead of senior reUSD",
+        "source": "https://docs.re.xyz/capital-stack-and-loss-waterfall/loss-waterfall-order",
+        "note": "Review funding, settlement, capital and market discount on every senior check. No direct holding or price inheritance."
       }
     ],
     "downstream_tracked": [
-      "pt-reusd",
-      "reusde-re"
+      "pt-reusd"
     ],
-    "note": "\u26a0\ufe0f DELIBERATE REDUCTION, not a loss. Two entries by design. The NAV oracle write path was carried here and has been removed: it is the issuer's OWN CONTROL SURFACE, not an external counterparty whose failure propagates in, and mixing the two kinds makes 'dependency' ambiguous on the axis a reader reaches looking for counterparties. It is rendered on AXIS 1, beside the NAV the discount is measured against, and on AXIS 5, in the authority walk beside the undelayed mint path. These entries are riskAnalyst-authored and CARRY PegTracker's measured figures rather than replacing them \u2014 a per-field array swap would otherwise drop the sUSDe measurement off the axis a reader checks for dependencies.",
-    "upstream_resolution_rule": "\u26a0\ufe0f EVERY upstream entry MUST carry exactly one resolution: `slug` (one asset we score), `slugs` (a set entry naming several), `terminal: true` + `kind` (never scoreable \u2014 oracle, venue, contract, authority, incentive, real-world), or `unresolved` (scoreable, no report yet = COVERAGE GAP). \u26a0\ufe0f TERMINAL AND UNRESOLVED ARE DIFFERENT CLAIMS and must never be merged: terminal means nothing is missing, unresolved means a report is owed. `address` is REQUIRED wherever the ticker collides in this corpus (DUSD x4, msUSD x3, reUSD x2, USD3 x2, BOLD x2) \u2014 a ticker-keyed graph would merge Resupply's reUSD (3.5) with Re Protocol's (5.0).",
+    "note": "Shared book, payout asset and mezzanine protection. Count the book once.",
+    "upstream_resolution_rule": "⚠️ EVERY upstream entry MUST carry exactly one resolution: `slug` (one asset we score), `slugs` (a set entry naming several), `terminal: true` + `kind` (never scoreable — oracle, venue, contract, authority, incentive, real-world), or `unresolved` (scoreable, no report yet = COVERAGE GAP). ⚠️ TERMINAL AND UNRESOLVED ARE DIFFERENT CLAIMS and must never be merged: terminal means nothing is missing, unresolved means a report is owed. `address` is REQUIRED wherever the ticker collides in this corpus (DUSD x4, msUSD x3, reUSD x2, USD3 x2, BOLD x2) — a ticker-keyed graph would merge Resupply's reUSD (3.5) with Re Protocol's (5.0).",
     "downstream_basis": {
       "derived_by_inversion": [
-        "pt-reusd",
-        "reusde-re"
+        "pt-reusd"
       ],
       "asserted_only": [],
-      "asserted_only_note": "None \u2014 every asserted edge is reproducible from an upstream array.",
-      "rejected_as_inverted": [],
-      "rejected_as_inverted_note": "None.",
+      "asserted_only_note": "None — every asserted edge is reproducible from an upstream array.",
+      "rejected_as_inverted": [
+        "reusde-re"
+      ],
+      "rejected_as_inverted_note": "⚠️ DROPPED: asserted as downstream here while also present in this asset's OWN upstream. One edge recorded in both directions on one asset. Uncaught it makes the graph cyclic and any work queue built on it loop.",
       "generated_by": "scripts/dependency_graph.py build",
-      "do_not_hand_edit": "\u26a0\ufe0f downstream_tracked is GENERATED. Hand-maintaining both directions is how fxsave came to list fxUSD as BOTH its upstream and its downstream \u2014 one edge recorded twice, in opposite directions. Add the edge to the UPSTREAM array of the dependent asset and re-run build."
+      "do_not_hand_edit": "⚠️ downstream_tracked is GENERATED. Hand-maintaining both directions is how fxsave came to list fxUSD as BOTH its upstream and its downstream — one edge recorded twice, in opposite directions. Add the edge to the UPSTREAM array of the dependent asset and re-run build."
     }
   },
   "evidence_reviewed_at": "2026-11-08",
   "assessment_version": "reusd-re-targeted-2026-11-08-v1",
   "selected_evidence_version": "sha256:a9bfe1d1bd51ee4c8b00e6906e4f013357ba446e868c9319ce8ee715ab0bd556",
-  "profile_sha256": "1049cc1d5d2638a2a1e179a4292ca46ed6ff40f404f436090fb751e4548ecaa9"
+  "profile_sha256": "1049cc1d5d2638a2a1e179a4292ca46ed6ff40f404f436090fb751e4548ecaa9",
+  "dependency_reviewed_at": "2026-12-19"
 }
