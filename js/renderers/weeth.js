@@ -89,6 +89,7 @@ var WeethRenderer = {
         var canvas=document.getElementById('weeth-price-chart');if(!canvas)return;
         var rows=((history || {}).entries || []).filter(function(r){var stamp=String(r.timestamp);var t=Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(stamp) ? stamp : stamp+'Z');return t>=Date.now()-7*86400000 && t<=Date.now();});
         var ref=(history || {}).reference_history;
+        if (!ref || ref.qualified_observation_count < 31 || !Array.isArray(ref.plot_timestamps) || ref.plot_timestamps.length !== ref.qualified_observation_count) { canvas.parentElement.textContent='Release-qualified oracle history unavailable or stale; no older series substituted.'; return; }
         if(ref && ref.plot_current_only) rows=((history || {}).entries || []).filter(function(r){return ref.plot_timestamps.includes(r.timestamp);}).sort(function(a,b){return Date.parse(a.timestamp)-Date.parse(b.timestamp);});
         if(rows.length<(ref && ref.plot_current_only ? 1 : 2) || typeof Chart==='undefined'){canvas.parentElement.textContent='Insufficient eligible observations or chart library unavailable; no reserve-coverage history is inferred.';return;}
         if(window._weethPriceChart)window._weethPriceChart.destroy();

@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const app=fs.readFileSync('js/app.js','utf8'),common=fs.readFileSync('js/renderers/common.js','utf8');
+const fn=app.slice(app.indexOf('var SYNC_OFFSET_MIN'),app.indexOf('// Asset-specific renderers registry'));
+const urls={Date};vm.createContext(urls);vm.runInContext(fn,urls);assert.match(urls.dataUrl('data/weeth_peg_history.json'),/r=20261218-weeth-round31/);assert.match(urls.dataUrl('data/gho_backing.json'),/r=20261127-vault-repair/);
+assert.match(app,/refJson\._selected_history_ref = pegRef/);assert.match(common,/!selectedWeethHistory/);
+let draws=0,text='';const node={parentElement:{set textContent(v){text=v;}}};const ctx={document:{getElementById:()=>node,body:{classList:{contains:()=>false}}},window:{},Date,Chart:function(_,opts){draws++;assert.equal(opts.data.datasets[0].data.length,31);assert.equal(opts.data.datasets[0].showLine,false);}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('js/renderers/weeth.js','utf8'),ctx);
+ctx.WeethRenderer.chart({entries:[],reference_history:{qualified_observation_count:5,plot_timestamps:[]}});assert.equal(draws,0);assert.match(text,/unavailable or stale/);
+ctx.WeethRenderer.chart(JSON.parse(fs.readFileSync('data/weeth_peg_history.json')));assert.equal(draws,1);
+console.log('PASS release URL isolation, resolved history reuse guard, old5 rejection, fresh31 unconnected chart');

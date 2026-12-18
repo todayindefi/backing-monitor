@@ -7798,7 +7798,8 @@ const CommonRenderer = {
         // "Peg history not tracked" while a populated export sat unread beside
         // them. Declaring a source is not the same as reading it.
         var pegRef = peg.history_ref;
-        var usesOwnFile = !!(pegRef && !/_backing_history\.json$/.test(pegRef));
+        var selectedWeethHistory = data.asset_slug === 'weeth' && history && history._selected_history_ref === pegRef;
+        var usesOwnFile = !!(pegRef && !/_backing_history\.json$/.test(pegRef) && !selectedWeethHistory);
         var hasHist = usesOwnFile || (history && Array.isArray(history.entries) &&
             history.entries.some(function(e) { return e[peg.history_field] != null; }));
         var chartBlock = hasHist
