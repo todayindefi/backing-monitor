@@ -395,7 +395,25 @@ var SaturnRenderer = {
         }
         SaturnRenderer._loadPegHistoryChart(slug, s);
         SaturnRenderer._loadFamilyPanel(slug);
+        if (slug === "susdat") SaturnRenderer._loadNativeNavHistory();
         SaturnRenderer._loadExitReview();
+    },
+
+    _loadNativeNavHistory: function() {
+        var container = document.getElementById('saturn-susdat-nav-chart');
+        if (!container) return;
+        var panel = document.createElement('section'); panel.className='panel';
+        panel.setAttribute('data-saturn-native-history','');
+        panel.innerHTML='<h3>Native share accounting history</h3><p>Separate USDat-per-share observations for exact Ethereum sUSDat and srUSDat. Not USD value, net redemption proceeds, funded capacity or completed settlement. Legacy report-time history above is a different series.</p><p data-native-history-status>Loading qualified native observations…</p><div style="height:260px"><canvas></canvas></div>';
+        container.closest('.panel').after(panel);
+        fetch('data/saturn_native_nav_history.json').then(function(r){if(!r.ok)throw Error('unavailable');return r.json();}).then(function(h){
+            if(h.schema_version!=='bm-saturn-native-nav-history/1')throw Error('schema');
+            var ids=['eip155:1:0xd166337499e176bbc38a1fbd113ab144e5bd2df7','eip155:1:0xfaa9a0e1db9e22ae3a20b2b58a68dc24d053d066'];
+            var datasets=ids.map(function(id,i){var seen={};var rows=h.points.filter(function(x){if(x.vault_id!==id)return false;if(!x.block_hash||seen[x.block_hash]||!Number.isFinite(Number(x.nav_per_share_decimal))||Number(x.nav_per_share_decimal)<=0||!Number.isFinite(Date.parse(x.observed_at)))throw Error('invalid native observation');seen[x.block_hash]=true;return true;}).sort(function(a,b){return Date.parse(a.observed_at)-Date.parse(b.observed_at);});return {label:(i?'srUSDat':'sUSDat')+' · USDat/share',data:rows.map(function(x){return {x:Date.parse(x.observed_at),y:Number(x.nav_per_share_decimal)};}),showLine:false,pointRadius:2,borderColor:i?'#a78bfa':'#38bdf8',backgroundColor:i?'#a78bfa':'#38bdf8'};});
+            if(datasets.some(function(d){return !d.data.length;}))throw Error('empty');
+            panel.querySelector('[data-native-history-status]').textContent=datasets.map(function(d){return d.label+': '+d.data.length+' distinct pinned observations · '+new Date(d.data[0].x).toISOString()+' to '+new Date(d.data[d.data.length-1].x).toISOString();}).join(' | ')+' · gaps are not interpolated; source/retrieval clocks retained in downloadable JSON.';
+            new Chart(panel.querySelector('canvas'),{type:'scatter',data:{datasets:datasets},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:'time'},y:{title:{display:true,text:'USDat per exact share'}}}}});
+        }).catch(function(){panel.querySelector('[data-native-history-status]').textContent='Qualified native history unavailable; no legacy or USD fallback.';});
     },
 
     _axisRationaleSlot: function(axis,slug) {

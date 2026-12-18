@@ -466,6 +466,9 @@ fi
 # Publication fingerprints do not auto-approve new or changed private rows.
 if [ -f config/issuer_project_publication.json ]; then
     PYTHONDONTWRITEBYTECODE=1 python3 tools/build_issuer_project_evidence.py
+    if [ -f /home/danger/VaultTracker/data/public/current.json ]; then
+        PYTHONDONTWRITEBYTECODE=1 python3 tools/project_saturn_native_history.py /home/danger/VaultTracker/data/public data/saturn_native_nav_history.json || echo "ERROR Saturn native history rejected; retaining last good" >&2
+    fi
 fi
 
 # Dated owner judgment; public allowlist, no score changes.
