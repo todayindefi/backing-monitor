@@ -235,7 +235,13 @@ toggle.onclick = () => {{
 }};
 </script></body></html>
 """
-    return html.replace("The residual is observed, not automatically distributable NAV, cash or yield.", custody_note)
+    html = html.replace("The residual is observed, not automatically distributable NAV, cash or yield.", custody_note)
+    html = html.replace("Current upgrade administrator, pause/emergency roles, fee authority and holder-specific withdrawal limits remain unqualified; cUSD controls are not inherited as stcUSD controls.",
+                        "At Ethereum block 26,500,197 on November 26, SecurityAnalyst matched the UUPS implementation and found a 24-hour upgrade timelock. A 3-of-5 Safe could propose, execute and cancel. The review found 24-hour reward vesting and no share pause, queue or cooldown on the examined path. Other roles and current holder limits remain open.")
+    return (html.replace("Identity, raw arithmetic, history head and preview cases passed intake.",
+                         "The June 12 repository inventory includes stake and withdrawal tests. Deployed CI coverage is unverified.")
+            .replace("Exact deployed vault and current authority coverage unverified.",
+                     "Trail of Bits (May 15, 2025): the StakedCap fix for TOB-CAP-4 corresponds to reviewed code. Full deployment lineage remains open."))
 
 
 if __name__ == "__main__":
