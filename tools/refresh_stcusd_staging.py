@@ -33,7 +33,8 @@ def refresh():
         raise ValueError("Native observation expired")
     issuer = ROOT / "specs/handoffs/cap-stcusd-ethereum-2026-11-26/v1/evidence.json"
     html = build(Path(event["selected_last_good"]["manifest_path"]), None,
-                 ROOT.parent / "PegTracker/data/cap_family.json", issuer)
+                 ROOT.parent / "PegTracker/data/cap_family.json", issuer,
+                 attribution=VT / "data/stcusd-attribution-2026-12-19/assessment.json")
     css = (ROOT / "css/vault-monitor.css").read_text()
     html = html.replace('<link rel="stylesheet" href="../../css/vault-monitor.css">',
                         "<style>" + css + "</style>")

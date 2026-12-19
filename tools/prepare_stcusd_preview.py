@@ -17,7 +17,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def build(manifest, acceptance, cap_export, issuer_export=None, quote_export=None):
+def build(manifest, acceptance, cap_export, issuer_export=None, quote_export=None, attribution=None):
     from vaulttracker.client import VaultClient
 
     client = VaultClient(manifest)
@@ -51,6 +51,15 @@ def build(manifest, acceptance, cap_export, issuer_export=None, quote_export=Non
     held = native("direct_cusd_token_balance", "cusd")
     excess = units(accounting["reconciliation"]["physical_less_reported_raw"])
     require(held - assets == excess, "Book and custody difference mismatch")
+    custody_note = "The cause of the custody difference is unverified at this block."
+    if attribution and attribution.is_file():
+        explanation = json.loads(attribution.read_bytes())
+        source = explanation["source_pin"]
+        if (explanation["vault_id"] == VAULT and source["hash"] == pin["block_hash"]
+                and int(source["number"], 16) == pin["block_number"]
+                and units(explanation["locked_profit_component_raw"]) == excess
+                and int(explanation["custody_less_stored_total_raw"]) == 0):
+            custody_note = f"Locked profit explains {excess:,.6f} cUSD at this block. Unexplained difference: 0 cUSD."
     samples = {}
     for sample in client.get_history(VAULT)["share_samples"]:
         if sample["denomination"] != "cUSD/share":
@@ -137,7 +146,7 @@ def build(manifest, acceptance, cap_export, issuer_export=None, quote_export=Non
         )
     policy = pin["freshness_policy_seconds"]
     expiry_ms = "" if policy is None else str(int((source_clock.timestamp() + policy) * 1000))
-    return f"""<!doctype html>
+    html = f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>stcUSD · Vault monitor preview</title>
@@ -226,6 +235,7 @@ toggle.onclick = () => {{
 }};
 </script></body></html>
 """
+    return html.replace("The residual is observed, not automatically distributable NAV, cash or yield.", custody_note)
 
 
 if __name__ == "__main__":
