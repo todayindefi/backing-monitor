@@ -3,10 +3,10 @@
   "asset": "OUSD",
   "asset_slug": "ousd",
   "chain": "Ethereum",
-  "timestamp": "2026-12-21T11:35:16Z",
+  "timestamp": "2026-12-21T12:35:16Z",
   "summary": {
-    "total_supply": 5419671.82,
-    "total_backing": 4993595.21,
+    "total_supply": 5420101.13,
+    "total_backing": 4993596.56,
     "collateral_ratio": 100.13,
     "collateral_ratio_scale": "percent",
     "collateral_ratio_basis": "Netted on both sides: (total_backing - OUSD held in Curve AMO pools) / (supply - same). Protocol-minted OUSD in its own pools is neither backing nor a claim. \u26a0\ufe0f backing/total_supply gives ~91% and is NOT the collateral ratio. OUSD is fully reserved 1:1, so 100% is the design target and the informative question is drift below par \u2014 see the analyzer's own thresholds: thin margin under 101%, undercollateralized under 100%.",
@@ -15,11 +15,11 @@
       "value": 100.12,
       "note": "Includes circular protocol-minted OUSD in Curve pools \u2014 for reference only"
     },
-    "surplus_deficit": 6697.27,
-    "defillama_tvl": 5008248.38,
+    "surplus_deficit": 6269.31,
+    "defillama_tvl": 5008426.98,
     "wousd_supply": 1317181.97,
-    "vault_total_value": 5426354.97,
-    "circulating_supply": 4986897.94,
+    "vault_total_value": 5426356.32,
+    "circulating_supply": 4987327.25,
     "pol_self_minted": 432773.88
   },
   "backing_breakdown": [
@@ -53,13 +53,13 @@
     },
     {
       "label": "Morpho v2",
-      "value": 445429.38,
+      "value": 445430.73,
       "pct": 8.9,
       "tags": [],
       "detail": {
         "address": "0x3643cafA6eF3dd7Fcc2ADaD1cabf708075AFFf6e",
         "balances": {
-          "USDC": 445429.382081
+          "USDC": 445430.728576
         }
       }
     },
@@ -77,20 +77,24 @@
     },
     {
       "label": "Vault Idle",
-      "value": 14.12,
+      "value": 14.11,
       "pct": 0.0,
       "tags": [
         "idle"
       ],
       "detail": {
-        "USDC": 14.115082
+        "USDC": 14.114277
       }
     }
   ],
   "risk_flags": [
     {
       "severity": "warning",
-      "message": "Thin margin: CR = 100.13% (surplus: $6.7K)"
+      "message": "Thin margin: CR = 100.13% (surplus: $6.3K)"
+    },
+    {
+      "severity": "warning",
+      "message": "Self-referential risk: 44% of Morpho collateral is Origin products (OETH) \u2014 same issuer as OUSD"
     }
   ],
   "vault_status": {
@@ -129,19 +133,31 @@
     "morpho_allocations": {
       "vault_address": "0x5B8b9FA8e4145eE06025F642cAdB1B47e5F39F04",
       "vault_name": "OUSD Vault V1",
-      "total_assets_usd": 447393.26,
-      "available_liquidity_usd": 67151074.37,
-      "origin_collateral_usd": 9906.61,
-      "origin_collateral_pct": 2.2,
+      "total_assets_usd": 447379.02,
+      "available_liquidity_usd": 72502779.68,
+      "origin_collateral_usd": 195098.23,
+      "origin_collateral_pct": 43.6,
       "markets": [
+        {
+          "collateral": "OETH",
+          "collateral_address": "0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3",
+          "vault_supply_usd": 195098.23,
+          "pct_of_morpho": 43.6,
+          "total_supply_usd": 2631311.79,
+          "total_borrows_usd": 2201424.57,
+          "available_liquidity_usd": 429887.21,
+          "utilization_pct": 83.7,
+          "lltv": 0.86,
+          "self_referential": true
+        },
         {
           "collateral": "cbBTC",
           "collateral_address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
-          "vault_supply_usd": 270841.42,
-          "pct_of_morpho": 60.5,
-          "total_supply_usd": 270188977.96,
-          "total_borrows_usd": 220300078.4,
-          "available_liquidity_usd": 49888899.57,
+          "vault_supply_usd": 100741.57,
+          "pct_of_morpho": 22.5,
+          "total_supply_usd": 270416700.41,
+          "total_borrows_usd": 220296449.91,
+          "available_liquidity_usd": 50120250.5,
           "utilization_pct": 81.5,
           "lltv": 0.86,
           "self_referential": false
@@ -149,43 +165,55 @@
         {
           "collateral": "WBTC",
           "collateral_address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-          "vault_supply_usd": 166645.24,
-          "pct_of_morpho": 37.2,
-          "total_supply_usd": 87760129.81,
-          "total_borrows_usd": 71485969.76,
-          "available_liquidity_usd": 16274160.05,
-          "utilization_pct": 81.5,
+          "vault_supply_usd": 95640.78,
+          "pct_of_morpho": 21.4,
+          "total_supply_usd": 87826570.65,
+          "total_borrows_usd": 71483733.88,
+          "available_liquidity_usd": 16342836.77,
+          "utilization_pct": 81.4,
           "lltv": 0.86,
           "self_referential": false
         },
         {
-          "collateral": "OETH",
-          "collateral_address": "0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3",
-          "vault_supply_usd": 9906.61,
-          "pct_of_morpho": 2.2,
-          "total_supply_usd": 3189506.63,
-          "total_borrows_usd": 2201491.88,
-          "available_liquidity_usd": 988014.75,
-          "utilization_pct": 69.0,
+          "collateral": "weETH",
+          "collateral_address": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+          "vault_supply_usd": 55645.87,
+          "pct_of_morpho": 12.4,
+          "total_supply_usd": 606141.79,
+          "total_borrows_usd": 551666.61,
+          "available_liquidity_usd": 54475.18,
+          "utilization_pct": 91.0,
           "lltv": 0.86,
-          "self_referential": true
+          "self_referential": false
+        },
+        {
+          "collateral": "wstETH",
+          "collateral_address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+          "vault_supply_usd": 252.58,
+          "pct_of_morpho": 0.1,
+          "total_supply_usd": 30335227.81,
+          "total_borrows_usd": 24779897.79,
+          "available_liquidity_usd": 5555330.02,
+          "utilization_pct": 81.7,
+          "lltv": 0.86,
+          "self_referential": false
         }
       ]
     },
     "redemption_capacity": {
-      "vault_idle_usd": 14.12,
-      "morpho_available_usd": 67151074.37,
-      "instant_capacity_usd": 67151088.49,
-      "total_supply_usd": 5419671.82,
-      "instant_pct": 1239.0,
+      "vault_idle_usd": 14.11,
+      "morpho_available_usd": 72502779.68,
+      "instant_capacity_usd": 72502793.79,
+      "total_supply_usd": 5420101.13,
+      "instant_pct": 1337.7,
       "note": "Remaining requires strategy withdrawal (up to 24h for cross-chain)"
     },
     "peg": {
-      "market_price": 0.9990992878960804,
+      "market_price": 0.9990813384256649,
       "theoretical_price": 1.0,
-      "premium_discount_pct": -0.09007121039196209,
+      "premium_discount_pct": -0.09186615743350668,
       "source": "coingecko",
-      "timestamp": "2026-12-21T11:18:21.283176Z"
+      "timestamp": "2026-12-21T12:18:17.966118Z"
     },
     "axis_thresholds": {
       "backing": {
