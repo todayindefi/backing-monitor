@@ -3,54 +3,54 @@
   "asset": "sUSDS",
   "asset_slug": "susds",
   "chain": "ethereum",
-  "timestamp": "2026-12-25T01:48:13Z",
+  "timestamp": "2026-12-25T02:48:13Z",
   "summary": {
-    "total_supply": 2810183642.07,
+    "total_supply": 2809266804.86,
     "supply_unit": "shares",
-    "total_assets_usds": 3150066497.89,
-    "nav": 1.120946848716,
+    "total_assets_usds": 3149052179.2,
+    "nav": 1.120951621168,
     "price": 1.12,
     "paused": null
   },
   "risk_flags": [],
   "vault_status": null,
   "backing": {
-    "collateral_ratio": 99.999974,
+    "collateral_ratio": 99.999891,
     "collateral_ratio_scale": "percent",
     "collateral_ratio_note": "Sub-0.001% residuals between these two independent reads reflect accrual/read timing precision, not a coverage gap.",
     "collateral_ratio_basis": "USDS balanceOf(sUSDS) / sUSDS totalAssets(). Two independent reads: the numerator is a token balance, the denominator is derived from the chi accumulator. 100% means the vault holds what its shares can claim.",
-    "total_backing": 3150065693.2,
-    "surplus_deficit": -804.69,
+    "total_backing": 3149048738.04,
+    "surplus_deficit": -3441.16,
     "breakdown": [
       {
         "label": "USDS held by vault",
-        "value": 3150065693.2,
+        "value": 3149048738.04,
         "pct": 100
       }
     ],
     "integrity": {
-      "total_assets_reported": 3150066497.89,
-      "usds_held": 3150065693.2,
-      "divergence_pct": -2.6e-05,
+      "total_assets_reported": 3149052179.2,
+      "usds_held": 3149048738.04,
+      "divergence_pct": -0.000109,
       "status": "ok",
       "direction": "held_below_reported",
       "note": "Signed (held - totalAssets) / totalAssets. A small NEGATIVE value is the expected state: interest accrues via chi continuously but is drawn from the vow periodically, so reported assets run slightly ahead of the balance."
     },
     "backing_score": 6.0,
-    "backing_score_source": "risk-feed@2026-12-24T01:45:02Z",
+    "backing_score_source": "risk-feed@2026-12-25T01:45:02Z",
     "backing_score_status": "ok",
-    "backing_score_generated_at": "2026-12-24T01:45:02Z",
-    "backing_score_age_hours": 24.05,
-    "share_of_usds_supply_pct": 69.5702,
+    "backing_score_generated_at": "2026-12-25T01:45:02Z",
+    "backing_score_age_hours": 1.05,
+    "share_of_usds_supply_pct": 69.5338,
     "share_of_usds_supply_basis": "sUSDS totalAssets() / Ethereum USDS totalSupply()",
-    "nav_usds_per_share": 1.120946848716
+    "nav_usds_per_share": 1.120951621168
   },
   "dependencies": {
     "upstream": [
       {
         "name": "USDS",
-        "metric": "69.6% of USDS supply",
-        "value": 3150066497.89,
+        "metric": "69.5% of USDS supply",
+        "value": 3149052179.2,
         "source": "onchain",
         "link": "?asset=usds",
         "link_type": "internal",
@@ -274,7 +274,7 @@
       "into": "USDS",
       "gated": false,
       "gated_basis": "measured:erc4626_redeem_simulated",
-      "as_of": "2026-12-25T01:48:13Z",
+      "as_of": "2026-12-25T02:48:13Z",
       "probe": {
         "control_address": "0x000000000000000000000000000000000000dEaD",
         "vault": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD",
@@ -283,7 +283,7 @@
         "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
         "positive_control_ok": true,
         "asset_matches_expected": true,
-        "preview_redeem_1e18": 1.1209468646243446,
+        "preview_redeem_1e18": 1.120951637076624,
         "control_balance": 14311327105968778,
         "control_max_redeem": 14311327105968778,
         "max_redeem_uncapped": true,
@@ -304,10 +304,10 @@
     "pools": [],
     "note": "Primary exit is redemption: ERC-4626 redeem() into USDS, no cooldown or queue. The ladder below is the secondary DEX exit. \u26a0\ufe0f EXTENDING THIS LADDER WOULD NOT RAISE THE FLOOR: probing above the $1M top rung returns a CONSTANT 1078.15bps at $5M, $10M, $25M, $50M and $100M alike \u2014 identical to the hundredth of a basis point across a 20x range, which is a redemption rate being returned as a quote, not a fill. So the floor is where the venue stops answering, not where depth runs out, and the extra rungs would import a constant rather than locate a crossing. (USDS itself trips the size-responsiveness check outright \u2014 exactly 0.00bps to $50M \u2014 because it routes the Sky PSM, a fixed-rate swap bounded by pocket balance and not by slippage.) \u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure. A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
     "liquidity_score": 8.5,
-    "liquidity_score_source": "risk-feed@2026-12-24T01:45:02Z",
+    "liquidity_score_source": "risk-feed@2026-12-25T01:45:02Z",
     "liquidity_score_status": "ok",
-    "liquidity_score_generated_at": "2026-12-24T01:45:02Z",
-    "liquidity_score_age_hours": 24.05,
+    "liquidity_score_generated_at": "2026-12-25T01:45:02Z",
+    "liquidity_score_age_hours": 1.05,
     "exit_legs": [
       {
         "leg": 1,
@@ -315,7 +315,7 @@
         "to": "USDS",
         "mechanism": "ERC-4626 redeem()",
         "status": "measured_open",
-        "as_of": "2026-12-25T01:48:13Z",
+        "as_of": "2026-12-25T02:48:13Z",
         "capacity": "uncapped_by_contract_probe"
       },
       {
@@ -324,8 +324,8 @@
         "to": "USDC",
         "mechanism": "LitePSM fixed-rate exit",
         "status": "inventory_bounded",
-        "capacity_usd": 3537771210.15,
-        "capacity_as_of": "2026-12-25T01:48:42Z",
+        "capacity_usd": 3540803775.57,
+        "capacity_as_of": "2026-12-25T02:48:41Z",
         "capacity_basis": "USDC balanceOf(LitePSM pocket)"
       }
     ]
@@ -333,13 +333,13 @@
   "asset_specific": {
     "type": "susds",
     "vault_state": {
-      "total_supply_shares": 2810183642.066579,
-      "total_assets_usds": 3150066497.888357,
-      "nav_usds_per_share": 1.120946848716,
+      "total_supply_shares": 2809266804.860242,
+      "total_assets_usds": 3149052179.202705,
+      "nav_usds_per_share": 1.120951621168,
       "asset": "0xdC035D45d973E3EC169d2276DDab16f1e407384F",
       "ssr_raw": 1000000001182641576793209935,
-      "chi_raw": 1120946562369717672961301835,
-      "rho": 1798163075
+      "chi_raw": 1120950396237076680869382788,
+      "rho": 1798165967
     },
     "yield": {
       "headline_apy_pct": 3.8,
@@ -353,10 +353,10 @@
       "market_price_source": "coingecko:susds",
       "premium_discount_is_measured": true,
       "theoretical_price_assumes_usds_par": false,
-      "nav_usds_per_share": 1.120946848716,
+      "nav_usds_per_share": 1.120951621168,
       "usds_peg_price": 0.99989043,
-      "theoretical_price": 1.12082403,
-      "premium_discount_pct": -0.0735,
+      "theoretical_price": 1.1208288,
+      "premium_discount_pct": -0.0739,
       "source": "coingecko:susds + onchain_nav"
     },
     "history_ref": "susds_backing_history.json",
@@ -400,26 +400,26 @@
   },
   "peg": {
     "market_price": 1.12,
-    "nav": 1.12082403,
-    "premium_discount_pct": -0.0735,
+    "nav": 1.1208288,
+    "premium_discount_pct": -0.0739,
     "source": "coingecko:susds + onchain_nav",
     "history_ref": "susds_backing_history.json",
     "history_field": "market_price",
     "volatility_score": 9.0,
-    "volatility_score_source": "risk-feed@2026-12-24T01:45:02Z",
+    "volatility_score_source": "risk-feed@2026-12-25T01:45:02Z",
     "volatility_score_status": "ok",
-    "volatility_score_generated_at": "2026-12-24T01:45:02Z",
-    "volatility_score_age_hours": 24.05
+    "volatility_score_generated_at": "2026-12-25T01:45:02Z",
+    "volatility_score_age_hours": 1.05
   },
   "issuer": {
     "report_url": "https://tidresearch.com/reports/susds",
     "report_url_status": "published",
     "badge": "Issuer 7.0/10",
     "issuer_score": 7.0,
-    "issuer_score_source": "risk-feed@2026-12-24T01:45:02Z",
+    "issuer_score_source": "risk-feed@2026-12-25T01:45:02Z",
     "issuer_score_status": "ok",
-    "issuer_score_generated_at": "2026-12-24T01:45:02Z",
-    "issuer_score_age_hours": 24.05
+    "issuer_score_generated_at": "2026-12-25T01:45:02Z",
+    "issuer_score_age_hours": 1.05
   },
   "coverage_by_chain": [
     {
@@ -432,7 +432,7 @@
         "NAV",
         "redeem_simulation"
       ],
-      "as_of": "2026-12-25T01:48:13Z"
+      "as_of": "2026-12-25T02:48:13Z"
     },
     {
       "chain": "base",
@@ -452,8 +452,8 @@
   ],
   "native_24h_diagnostic": {
     "status": "qualified_sparse_endpoint_24h",
-    "apr_decimal": "0.03729769025457012442603154286663436657772086439327350299083284519297",
-    "period_return_decimal": "0.000102185452752246916235702857168861278295125655871982199974884507378",
+    "apr_decimal": "0.037297690254570271641877255201111331209369321678420204596928849098245",
+    "period_return_decimal": "0.000102185452752247319566787000550989948518820059392932067388846161913",
     "units": "USDS/share",
     "elapsed_seconds": 86400.0,
     "samples": 25,
@@ -465,7 +465,7 @@
         "asset_ref": "USDS",
         "decimals": 18,
         "method": "normal public raw quantity",
-        "raw": "1120833159004138011",
+        "raw": "1120837740093196577",
         "scope": "sUSDS contract-accrued convertToAssets(1e18)",
         "source_pointer": "/native_rate_raw",
         "source_refs": [
@@ -474,22 +474,22 @@
         "value_status": "observed"
       },
       "source": {
-        "age_seconds": "497.640465",
-        "block_hash": "0x4fc8f9593c9c3e8f3697c7d4cdc672b41a059fb47e69d72ba023e1fa202006fe",
-        "block_number": 26697105,
-        "block_time": "2026-12-24T01:58:47+00:00",
+        "age_seconds": "642.597546",
+        "block_hash": "0xb7fa494fc62916b4c4ae5c3daf42ef34595d4e8698e0d5f094a6de08cdd864b8",
+        "block_number": 26697393,
+        "block_time": "2026-12-24T02:56:23+00:00",
         "data_classification": "public",
         "freshness_policy_seconds": 3600,
         "freshness_status": "within_policy",
         "id": "native",
-        "input_digest": "a754450dc7f95de30a32c9f2d3bd1b8c01f2f69c8df8723ad60ca8de6de4ccab",
+        "input_digest": "4e40a3b350e399c5d1584f1669b1767a90b0532c4c44996f857fdb474fe52d28",
         "interface": "VaultTracker pinned ERC-4626 public accounting capture",
-        "local_imported_at": "2026-12-24T02:07:04.640465+00:00",
+        "local_imported_at": "2026-12-24T03:07:05.597546+00:00",
         "native_coherence_status": "native_pin",
         "observed_at": null,
         "owner": "VaultTracker",
         "producer_built_at": null,
-        "retrieved_at": "2026-12-24T02:07:04.633242+00:00",
+        "retrieved_at": "2026-12-24T03:07:05.591773+00:00",
         "schema_version": "yield-wrapper-native-capture/1",
         "upstream_updated_at": null,
         "warnings": []
@@ -500,7 +500,7 @@
         "asset_ref": "USDS",
         "decimals": 18,
         "method": "normal public raw quantity",
-        "raw": "1120947691847950580",
+        "raw": "1120952273405129806",
         "scope": "sUSDS contract-accrued convertToAssets(1e18)",
         "source_pointer": "/native_rate_raw",
         "source_refs": [
@@ -509,22 +509,22 @@
         "value_status": "observed"
       },
       "source": {
-        "age_seconds": "498.02305",
-        "block_hash": "0xeda713199f9933c6bdf17fff25f74a29debeaffc1b0f66d13e2a46fb523f5845",
-        "block_number": 26704254,
-        "block_time": "2026-12-25T01:58:47+00:00",
+        "age_seconds": "641.467978",
+        "block_hash": "0x8d23cb486a7f8bdaee9edb541f7d83e87cf601f33a686b22045f3cbc137351ba",
+        "block_number": 26704540,
+        "block_time": "2026-12-25T02:56:23+00:00",
         "data_classification": "public",
         "freshness_policy_seconds": 3600,
         "freshness_status": "within_policy",
         "id": "native",
-        "input_digest": "b8d73c8ecbbdf2290d910c0c64ae48de498a309c12da585b813eea1bb1cad9c4",
+        "input_digest": "571fc329640421c76ecf907e83e07bef4f0c2c6f5d253419b111033591e9b67f",
         "interface": "VaultTracker pinned ERC-4626 public accounting capture",
-        "local_imported_at": "2026-12-25T02:07:05.023050+00:00",
+        "local_imported_at": "2026-12-25T03:07:04.467978+00:00",
         "native_coherence_status": "native_pin",
         "observed_at": null,
         "owner": "VaultTracker",
         "producer_built_at": null,
-        "retrieved_at": "2026-12-25T02:07:05.018778+00:00",
+        "retrieved_at": "2026-12-25T03:07:04.461120+00:00",
         "schema_version": "yield-wrapper-native-capture/1",
         "upstream_updated_at": null,
         "warnings": []
@@ -533,7 +533,6 @@
     "provenance": {
       "binding": "Enclosing vault-generation/1 artifact SHA256; no self-referential generation hash",
       "record_sha256s": [
-        "d747eee07ce53f220e6440e4954908b4d67792e871e19f0f1674b06572af1424",
         "9ded75513f4f3871c67fa1bfd0b50bbcaeeae1412d25f2c9e9abb4f6fa447880",
         "cdce9ea818ff873491a85487e01296d9bf20d871125d1e8b8b60e7dd5c4f2bb5",
         "fd8faa0ec40e9decc715827f503e3bfae09ad7ad25925ec695fdf4c7c1da16b3",
@@ -557,13 +556,14 @@
         "16bae4e81d781c61adf7381be611b418df29cbbffcddcf3441e785b596bbddc4",
         "f015efb532718c0fcf09acd87296bbc20800cb8525e108ceabf9ca773e9e53b8",
         "14fb5cc6a417a4dd09dff7fade995c4ac8a13c23bde84c50defbd36b1a6f3159",
-        "51a93e38db4947578cf6f2658b3c8990e6a05f650f777cb5dfe97dd349f6348f"
+        "51a93e38db4947578cf6f2658b3c8990e6a05f650f777cb5dfe97dd349f6348f",
+        "ef565d1f635b8c156774b145efb63c4636d1d3c62ca9dc2f478ed5fe7b842a87"
       ]
     },
     "live_diagnostic_binding": true,
     "headline_adoption": false,
-    "transport_generation": "fb84c715e8b14e88fa7f4d7c2ada9aeb1cd4ad5471cf13ad6ef8849d071cb732",
-    "transport_artifact_sha256": "af2182bb0c3957ba8eaddf04150e3409c22e4c40a0d45bf0ccc6803d4a4ac40c",
+    "transport_generation": "64f2bd26a116aa99c306eea46fb7b197c83e4b7e5e03ecb427fc0a315a222b65",
+    "transport_artifact_sha256": "e75ac68c2e9575f1025dbfa019bb075a981783941b69d9c822fbafc1b2c51ace",
     "producer_warning": "Endpoint return with measured observation gaps; continuous coverage and forward yield unqualified",
     "headline_status": "withheld_consumer_warning_display_unverified"
   },
