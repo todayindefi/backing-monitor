@@ -1,36 +1,36 @@
 {
  "schema_version": 1,
- "timestamp": "2026-12-26T12:52:47.635219Z",
+ "timestamp": "2026-12-26T13:52:20.106306Z",
  "asset": "fxUSD",
  "asset_slug": "fxusd",
  "chain": "ethereum",
  "contract_address": "0x085780639CC2cACd35E474e71f4d000e2405d8f6",
  "data_source": "on-chain snapshot (PoolManager + two live v2 pools + their oracles) with PegTracker point history",
- "block_number": 26714645,
- "block_hash": "51ccf86ccff62ed990c44303f3e274ac5f9a878bd5993469f4370e86f0235ed0",
- "block_timestamp": "2026-12-26T12:52:35+00:00",
+ "block_number": 26714940,
+ "block_hash": "3a215f30f74b025e38a385adf13ad9866a24c5ffb1abe20e00714a4e65d99345",
+ "block_timestamp": "2026-12-26T13:52:11+00:00",
  "producer": "fxusd_backing_analyzer.py (run_backing_analyzers.sh, hourly :35)",
  "peg": {
-  "market_price": 0.9999225681816905,
+  "market_price": 0.9998765516140695,
   "market_price_source": "CoinGecko id f-x-protocol-fxusd (aggregate); peg row for fxUSD in peg_tracker_latest_usd.json",
   "source": "CoinGecko aggregate USD price",
-  "as_of": "2026-12-26T12:14:53Z",
-  "market_price_as_of": "2026-12-26T12:14:53Z",
+  "as_of": "2026-12-26T13:15:13Z",
+  "market_price_as_of": "2026-12-26T13:15:13Z",
   "price_staleness_basis": "source_timestamp",
   "nav": 1.0,
   "nav_source": "fixed USD par",
   "nav_basis": "fxUSD uses fixed USD par as its accounting reference. Protocol collateral redemption is conditional on the configured PoolConfiguration.isRedeemAllowed price-state gate, separate pause state and other execution conditions. No fixed numeric gate threshold, holder floor or executable capacity is established by this backing snapshot.",
-  "premium_discount_pct": -0.007743181830954793,
+  "premium_discount_pct": -0.012344838593048024,
   "premium_discount_basis": "signed (market price - fixed $1 par) / fixed $1 par * 100",
   "history_ref": "fxusd_peg_history.json",
   "history_field": "peg_market_price",
   "history_coverage": "PegTracker hourly rows since the asset was configured; see the export's own span"
  },
  "backing": {
-  "as_of": "2026-12-26T12:52:47Z",
-  "collateral_ratio": 1.8910067467501748,
+  "as_of": "2026-12-26T13:52:20Z",
+  "collateral_ratio": 1.8906519456026947,
   "collateral_ratio_scale": "multiple",
-  "collateral_ratio_basis": "\u03a3(raw collateral x pool oracle anchor) / \u03a3(pool debt) across the two live v2 pools, read at block 26714645. Honest arithmetic, poor safety number: the collateral is pledged against LEVERAGED LONG positions, so fxUSD's worst day IS its collateral's worst day (reflexive), and the aggregate hides that 60.4% of debt sits on the custodial WBTC leg at the LOWER ratio. Read the per-pool split.",
+  "collateral_ratio_basis": "\u03a3(raw collateral x pool oracle anchor) / \u03a3(pool debt) across the two live v2 pools, read at block 26714940. Honest arithmetic, poor safety number: the collateral is pledged against LEVERAGED LONG positions, so fxUSD's worst day IS its collateral's worst day (reflexive), and the aggregate hides that 60.4% of debt sits on the custodial WBTC leg at the LOWER ratio. Read the per-pool split.",
   "reflexive": true,
   "reflexive_basis": "collateral is not idle: it backs xPOSITION leveraged longs on the same asset, so an ETH or BTC drawdown stresses the positions that back fxUSD at the same time",
   "pools": [
@@ -46,20 +46,20 @@
     "raw_unit_basis": "getTotalRawCollaterals() is 18dp-normalised in the pool's RAW unit; for wstETH that is stETH-equivalent (raw / held wstETH \u2248 stEthPerToken), for WBTC it is WBTC. The pool's own oracle prices that same unit, so value = raw x anchor with no external rate applied.",
     "oracle": "0x0C5C61025f047cB7e3e85852dC8eAFd7b9a4Abfb",
     "oracle_price_18dp_raw": [
-     "1573019432795101327539",
-     "1569645295431708769817",
-     "1573032684759660386245"
+     "1574022401635812728634",
+     "1573907285471585743470",
+     "1574100057435399550485"
     ],
     "oracle_source_observed_at": null,
     "oracle_source_clock_basis": "getPrice returns marks without original feed update timestamps; block read is not underlying source time",
     "oracle_price_usd": {
-     "anchor": 1573.0194327951012,
-     "min": 1569.6452954317087,
-     "max": 1573.0326847596605
+     "anchor": 1574.0224016358127,
+     "min": 1573.9072854715857,
+     "max": 1574.1000574353995
     },
-    "collateral_value_usd": 6706234.337370908,
+    "collateral_value_usd": 6710510.282053257,
     "debt_fxusd": 3802370.3957935125,
-    "collateral_ratio": 1.7636983353304778,
+    "collateral_ratio": 1.764822882451684,
     "collateral_ratio_scale": "multiple",
     "collateral_held": {
      "at_pool_manager": 3400.526335304391,
@@ -87,20 +87,20 @@
     "raw_unit_basis": "getTotalRawCollaterals() is 18dp-normalised in the pool's RAW unit; for wstETH that is stETH-equivalent (raw / held wstETH \u2248 stEthPerToken), for WBTC it is WBTC. The pool's own oracle prices that same unit, so value = raw x anchor with no external rate applied.",
     "oracle": "0xb3c90e64EB6f456A5F5C17Aa99b6aecA6f4a6390",
     "oracle_price_18dp_raw": [
-     "49222268946180653642000",
-     "49222268946180653642000",
-     "49283751812748459758361"
+     "49189235574846420891200",
+     "49189235574846420891200",
+     "49363439660916759774164"
     ],
     "oracle_source_observed_at": null,
     "oracle_source_clock_basis": "getPrice returns marks without original feed update timestamps; block read is not underlying source time",
     "oracle_price_usd": {
-     "anchor": 49222.26894618066,
-     "min": 49222.26894618066,
-     "max": 49283.75181274846
+     "anchor": 49189.235574846425,
+     "min": 49189.235574846425,
+     "max": 49363.43966091676
     },
-    "collateral_value_usd": 11446590.316248365,
+    "collateral_value_usd": 11438908.438177265,
     "debt_fxusd": 5797185.335467707,
-    "collateral_ratio": 1.9745082576913806,
+    "collateral_ratio": 1.9731831528988701,
     "collateral_ratio_scale": "multiple",
     "collateral_held": {
      "at_pool_manager": 232.07336059,
@@ -118,7 +118,7 @@
    "supply": 9599629.437485825,
    "supply_raw": "9599629437485824164467972",
    "debt_sum": 9599555.73126122,
-   "collateral_value_usd_sum": 18152824.653619274,
+   "collateral_value_usd_sum": 18149418.720230523,
    "debt_sum_raw": "9599555731261219568236926",
    "reconciliation_gap_raw": "73706224604596231046",
    "reconciliation_gap_fxusd": 73.70622460459623,
@@ -135,7 +135,7 @@
     "amount": 3802370.3957935125,
     "value": 3802370.3957935125,
     "pct": 39.609553895336255,
-    "collateral_ratio": 1.7636983353304778,
+    "collateral_ratio": 1.764822882451684,
     "basis": "per-pool fxUSD debt partition"
    },
    {
@@ -144,7 +144,7 @@
     "amount": 5797185.335467707,
     "value": 5797185.335467707,
     "pct": 60.38967830185338,
-    "collateral_ratio": 1.9745082576913806,
+    "collateral_ratio": 1.9731831528988701,
     "basis": "per-pool fxUSD debt partition"
    }
   ],
@@ -170,7 +170,7 @@
    "wstETH_pool": "0x6Ecfa38FeE8a5277B91eFdA204c235814F0122E8",
    "WBTC_pool": "0xAB709e26Fa6B0A30c119D8c55B887DeD24952473"
   },
-  "snapshot_basis": "Backing quantities read at Ethereum block 26714645; peg point observed separately at 2026-12-26T12:14:53Z.",
+  "snapshot_basis": "Backing quantities read at Ethereum block 26714940; peg point observed separately at 2026-12-26T13:15:13Z.",
   "version_note": "f(x) v2: wstETH + WBTC long pools under one PoolManager. Published f(x) material describing stETH-only backing is v1 and does not describe this deployment."
  }
 }
