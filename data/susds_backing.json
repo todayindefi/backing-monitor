@@ -3,35 +3,35 @@
   "asset": "sUSDS",
   "asset_slug": "susds",
   "chain": "ethereum",
-  "timestamp": "2026-12-29T15:48:39Z",
+  "timestamp": "2026-12-29T16:49:16Z",
   "summary": {
-    "total_supply": 3027833117.42,
+    "total_supply": 3026437414.88,
     "supply_unit": "shares",
-    "total_assets_usds": 3395629977.45,
-    "nav": 1.121471988036,
+    "total_assets_usds": 3394079379.13,
+    "nav": 1.121476810471,
     "price": 1.12,
     "paused": null
   },
   "risk_flags": [],
   "vault_status": null,
   "backing": {
-    "collateral_ratio": 99.999915,
+    "collateral_ratio": 99.999984,
     "collateral_ratio_scale": "percent",
     "collateral_ratio_note": "Sub-0.001% residuals between these two independent reads reflect accrual/read timing precision, not a coverage gap.",
     "collateral_ratio_basis": "USDS balanceOf(sUSDS) / sUSDS totalAssets(). Two independent reads: the numerator is a token balance, the denominator is derived from the chi accumulator. 100% means the vault holds what its shares can claim.",
-    "total_backing": 3395627086.06,
-    "surplus_deficit": -2891.38,
+    "total_backing": 3394078849.29,
+    "surplus_deficit": -529.85,
     "breakdown": [
       {
         "label": "USDS held by vault",
-        "value": 3395627086.06,
+        "value": 3394078849.29,
         "pct": 100
       }
     ],
     "integrity": {
-      "total_assets_reported": 3395629977.45,
-      "usds_held": 3395627086.06,
-      "divergence_pct": -8.5e-05,
+      "total_assets_reported": 3394079379.13,
+      "usds_held": 3394078849.29,
+      "divergence_pct": -1.6e-05,
       "status": "ok",
       "direction": "held_below_reported",
       "note": "Signed (held - totalAssets) / totalAssets. A small NEGATIVE value is the expected state: interest accrues via chi continuously but is drawn from the vow periodically, so reported assets run slightly ahead of the balance."
@@ -40,17 +40,17 @@
     "backing_score_source": "risk-feed@2026-12-29T01:45:02Z",
     "backing_score_status": "ok",
     "backing_score_generated_at": "2026-12-29T01:45:02Z",
-    "backing_score_age_hours": 14.06,
-    "share_of_usds_supply_pct": 71.2041,
+    "backing_score_age_hours": 15.07,
+    "share_of_usds_supply_pct": 71.1739,
     "share_of_usds_supply_basis": "sUSDS totalAssets() / Ethereum USDS totalSupply()",
-    "nav_usds_per_share": 1.121471988036
+    "nav_usds_per_share": 1.121476810471
   },
   "dependencies": {
     "upstream": [
       {
         "name": "USDS",
         "metric": "71.2% of USDS supply",
-        "value": 3395629977.45,
+        "value": 3394079379.13,
         "source": "onchain",
         "link": "?asset=usds",
         "link_type": "internal",
@@ -62,23 +62,23 @@
     "downstream_note": "sUSDS is widely used as lending collateral (Spark, Morpho, Aave). Those positions are not enumerated here."
   },
   "liquidity": {
-    "as_of": "2026-12-29T13:30:39Z",
+    "as_of": "2026-12-29T16:30:39Z",
     "total_tvl": null,
     "total_2pct_depth": 1000000.0,
     "total_2pct_depth_is_floor": true,
-    "two_pct_depth_status": "not_size_responsive",
-    "two_pct_depth_size_responsive": false,
-    "two_pct_depth_unresponsive_note": "\u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure.",
-    "two_pct_depth_basis": "\u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure. A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
+    "two_pct_depth_status": "ladder_exhausted",
+    "two_pct_depth_size_responsive": true,
+    "two_pct_depth_unresponsive_note": null,
+    "two_pct_depth_basis": "A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
     "primary_threshold_bps": 200,
     "depth_50bps": {
       "threshold_bps": 50.0,
       "depth_usd": 1000000.0,
       "is_floor": true,
-      "status": "not_size_responsive",
-      "size_responsive": false,
-      "unresponsive_note": "\u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure.",
-      "basis": "\u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure. A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 50bps, so the crossing is somewhere above where we look. Publishing it as '0.5% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
+      "status": "ladder_exhausted",
+      "size_responsive": true,
+      "unresponsive_note": null,
+      "basis": "A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 50bps, so the crossing is somewhere above where we look. Publishing it as '0.5% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison."
     },
     "volume_24h": null,
     "measured_chain": "ethereum",
@@ -87,33 +87,33 @@
     "exit_mark": {
       "source": "kyberswap",
       "sell_into": "USDC",
-      "fair_value": 0.924572938847397,
+      "fair_value": 1.1213497126434966,
       "fair_value_basis": "market",
-      "quoted_at": "2026-12-29T13:30:39Z",
+      "quoted_at": "2026-12-29T16:30:39Z",
       "quotes": {
         "1000": {
           "token_in": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "1081580433498986905600",
-          "amount_out_raw": "1212950281",
-          "requested_at": "2026-12-29T13:30:39.922148+00:00",
-          "received_at": "2026-12-29T13:30:40.483183+00:00",
+          "amount_in_raw": "891782455307877220352",
+          "amount_out_raw": "1000111995",
+          "requested_at": "2026-12-29T16:30:39.682206+00:00",
+          "received_at": "2026-12-29T16:30:40.132527+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 1000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08728371273455515",
+          "gas_usd_estimate": "0.37271937101456376",
           "fees_breakdown": null,
-          "output_usd": 1212.95,
+          "output_usd": 1000.11,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.00011,
           "slippage_bps": 0.0
         },
         "10000": {
@@ -121,24 +121,24 @@
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "10815804334989868269568",
-          "amount_out_raw": "12129502813",
-          "requested_at": "2026-12-29T13:30:40.483678+00:00",
-          "received_at": "2026-12-29T13:30:40.839267+00:00",
+          "amount_in_raw": "8917824553078772203520",
+          "amount_out_raw": "10001119952",
+          "requested_at": "2026-12-29T16:30:40.133194+00:00",
+          "received_at": "2026-12-29T16:30:40.591164+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 10000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08414499056233782",
+          "gas_usd_estimate": "0.3725485145340016",
           "fees_breakdown": null,
-          "output_usd": 12129.5,
+          "output_usd": 10001.12,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.000112,
           "slippage_bps": 0.0
         },
         "50000": {
@@ -146,24 +146,24 @@
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "54079021674949347639296",
-          "amount_out_raw": "60647514068",
-          "requested_at": "2026-12-29T13:30:40.839506+00:00",
-          "received_at": "2026-12-29T13:30:41.392208+00:00",
+          "amount_in_raw": "44589122765393863114752",
+          "amount_out_raw": "50005599762",
+          "requested_at": "2026-12-29T16:30:40.591849+00:00",
+          "received_at": "2026-12-29T16:30:41.132806+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 50000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08414499056233782",
+          "gas_usd_estimate": "0.37271937101456376",
           "fees_breakdown": null,
-          "output_usd": 60647.51,
+          "output_usd": 50005.6,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.000112,
           "slippage_bps": 0.0
         },
         "100000": {
@@ -171,24 +171,24 @@
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "108158043349898695278592",
-          "amount_out_raw": "121295028137",
-          "requested_at": "2026-12-29T13:30:41.392461+00:00",
-          "received_at": "2026-12-29T13:30:41.831903+00:00",
+          "amount_in_raw": "89178245530787726229504",
+          "amount_out_raw": "100011199524",
+          "requested_at": "2026-12-29T16:30:41.133459+00:00",
+          "received_at": "2026-12-29T16:30:41.561019+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 100000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08414499056233782",
+          "gas_usd_estimate": "0.3725485145340016",
           "fees_breakdown": null,
-          "output_usd": 121295.03,
+          "output_usd": 100011.2,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.000112,
           "slippage_bps": 0.0
         },
         "250000": {
@@ -196,24 +196,24 @@
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "270395108374746738196480",
-          "amount_out_raw": "303237570344",
-          "requested_at": "2026-12-29T13:30:41.832766+00:00",
-          "received_at": "2026-12-29T13:30:42.471753+00:00",
+          "amount_in_raw": "222945613826969307185152",
+          "amount_out_raw": "250027998812",
+          "requested_at": "2026-12-29T16:30:41.561687+00:00",
+          "received_at": "2026-12-29T16:30:42.052829+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 250000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08414499056233782",
+          "gas_usd_estimate": "0.37271937101456376",
           "fees_breakdown": null,
-          "output_usd": 303237.57,
+          "output_usd": 250028.0,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.000112,
           "slippage_bps": 0.0
         },
         "500000": {
@@ -221,49 +221,49 @@
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "540790216749493476392960",
-          "amount_out_raw": "606475140689",
-          "requested_at": "2026-12-29T13:30:42.472531+00:00",
-          "received_at": "2026-12-29T13:30:42.901094+00:00",
+          "amount_in_raw": "445891227653938614370304",
+          "amount_out_raw": "499756381186",
+          "requested_at": "2026-12-29T16:30:42.053482+00:00",
+          "received_at": "2026-12-29T16:30:42.573795+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 500000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08413243593504799",
+          "gas_usd_estimate": "1.5947499048453322",
           "fees_breakdown": null,
-          "output_usd": 606475.14,
+          "output_usd": 499756.38,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
-          "slippage_bps": 0.0
+          "fill_ratio": 0.999513,
+          "slippage_bps": -6.0
         },
         "1000000": {
           "token_in": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
           "token_out": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
           "input_decimals": 18,
           "output_decimals": 6,
-          "amount_in_raw": "1081580433498986952785920",
-          "amount_out_raw": "1212950281379",
-          "requested_at": "2026-12-29T13:30:42.901800+00:00",
-          "received_at": "2026-12-29T13:30:43.440851+00:00",
+          "amount_in_raw": "891782455307877228740608",
+          "amount_out_raw": "1000111995249",
+          "requested_at": "2026-12-29T16:30:42.574474+00:00",
+          "received_at": "2026-12-29T16:30:43.113074+00:00",
           "clock_scope": "get_quote call interval including existing retries/fallback",
           "sizing_reference": {
             "nominal_size_usd": 1000000,
-            "input_reference_value": 0.924572938847397,
+            "input_reference_value": 1.1213497126434966,
             "input_reference_currency": "USD",
             "basis": "market",
             "source_clock": null
           },
-          "gas_usd_estimate": "0.08414499056233782",
+          "gas_usd_estimate": "0.3889955135664418",
           "fees_breakdown": null,
-          "output_usd": 1212950.28,
+          "output_usd": 1000112.0,
           "attempts": 1,
           "provider": "kyberswap",
-          "fill_ratio": 1.21295,
+          "fill_ratio": 1.000112,
           "slippage_bps": 0.0
         }
       },
@@ -274,7 +274,7 @@
       "into": "USDS",
       "gated": false,
       "gated_basis": "measured:erc4626_redeem_simulated",
-      "as_of": "2026-12-29T15:48:39Z",
+      "as_of": "2026-12-29T16:49:16Z",
       "probe": {
         "control_address": "0x000000000000000000000000000000000000dEaD",
         "vault": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD",
@@ -283,7 +283,7 @@
         "asset": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
         "positive_control_ok": true,
         "asset_matches_expected": true,
-        "preview_redeem_1e18": 1.1214719880361808,
+        "preview_redeem_1e18": 1.1214768104711659,
         "control_balance": 14311327105968778,
         "control_max_redeem": 14311327105968778,
         "max_redeem_uncapped": true,
@@ -302,12 +302,12 @@
     "derived_score": null,
     "derived_score_status": "not_computed",
     "pools": [],
-    "note": "Primary exit is redemption: ERC-4626 redeem() into USDS, no cooldown or queue. The ladder below is the secondary DEX exit. \u26a0\ufe0f EXTENDING THIS LADDER WOULD NOT RAISE THE FLOOR: probing above the $1M top rung returns a CONSTANT 1078.15bps at $5M, $10M, $25M, $50M and $100M alike \u2014 identical to the hundredth of a basis point across a 20x range, which is a redemption rate being returned as a quote, not a fill. So the floor is where the venue stops answering, not where depth runs out, and the extra rungs would import a constant rather than locate a crossing. (USDS itself trips the size-responsiveness check outright \u2014 exactly 0.00bps to $50M \u2014 because it routes the Sky PSM, a fixed-rate swap bounded by pocket balance and not by slippage.) \u26a0\ufe0f NOT SIZE-RESPONSIVE: every rung from $1,000 to $1,000,000 beyond the reference rung returned 0.00bps to within 0.1bp. The quote path is not responding to size, so this bounds nothing -- the same call would clear any number. Real capacity is set by the venue's fixed-rate pocket, which this ladder does not measure. A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
+    "note": "Primary exit is redemption: ERC-4626 redeem() into USDS, no cooldown or queue. The ladder below is the secondary DEX exit. \u26a0\ufe0f EXTENDING THIS LADDER WOULD NOT RAISE THE FLOOR: probing above the $1M top rung returns a CONSTANT 1078.15bps at $5M, $10M, $25M, $50M and $100M alike \u2014 identical to the hundredth of a basis point across a 20x range, which is a redemption rate being returned as a quote, not a fill. So the floor is where the venue stops answering, not where depth runs out, and the extra rungs would import a constant rather than locate a crossing. (USDS itself trips the size-responsiveness check outright \u2014 exactly 0.00bps to $50M \u2014 because it routes the Sky PSM, a fixed-rate swap bounded by pocket balance and not by slippage.) A FLOOR, not a measurement. The deepest rung quoted ($1,000,000) still clears inside 200bps, so the crossing is somewhere above where we look. Publishing it as '2% depth' would read as a limit we found. SLIPPAGE CONVENTION: TOTAL over the fill (not marginal impact at the margin), measured against this venue's own smallest quoted rung. \u26a0\ufe0f That reference EXCLUDES the smallest rung's own spread, so the figure is price impact and NOT the holder's all-in cost \u2014 which is fill_ratio (output_usd / size). Both are real and they answer different questions. The same ladder classifies differently under total vs marginal and under impact vs all-in, so both halves are stated for cross-producer comparison.",
     "liquidity_score": 8.5,
     "liquidity_score_source": "risk-feed@2026-12-29T01:45:02Z",
     "liquidity_score_status": "ok",
     "liquidity_score_generated_at": "2026-12-29T01:45:02Z",
-    "liquidity_score_age_hours": 14.06,
+    "liquidity_score_age_hours": 15.07,
     "exit_legs": [
       {
         "leg": 1,
@@ -315,7 +315,7 @@
         "to": "USDS",
         "mechanism": "ERC-4626 redeem()",
         "status": "measured_open",
-        "as_of": "2026-12-29T15:48:39Z",
+        "as_of": "2026-12-29T16:49:16Z",
         "capacity": "uncapped_by_contract_probe"
       },
       {
@@ -324,8 +324,8 @@
         "to": "USDC",
         "mechanism": "LitePSM fixed-rate exit",
         "status": "inventory_bounded",
-        "capacity_usd": 3699220891.14,
-        "capacity_as_of": "2026-12-29T15:49:11Z",
+        "capacity_usd": 3699362374.17,
+        "capacity_as_of": "2026-12-29T16:49:44Z",
         "capacity_basis": "USDC balanceOf(LitePSM pocket)"
       }
     ]
@@ -333,18 +333,18 @@
   "asset_specific": {
     "type": "susds",
     "vault_state": {
-      "total_supply_shares": 3027833117.423122,
-      "total_assets_usds": 3395629977.448537,
-      "nav_usds_per_share": 1.121471988036,
+      "total_supply_shares": 3026437414.880159,
+      "total_assets_usds": 3394079379.130401,
+      "nav_usds_per_share": 1.121476810471,
       "asset": "0xdC035D45d973E3EC169d2276DDab16f1e407384F",
       "ssr_raw": 1000000001182641576793209935,
-      "chi_raw": 1121471017185440733480211181,
-      "rho": 1798558595
+      "chi_raw": 1121476635398905958528792733,
+      "rho": 1798562831
     },
     "yield": {
       "headline_apy_pct": 3.8,
       "headline_source": "onchain_ssr",
-      "realized_apy_24h_pct": 3.8006,
+      "realized_apy_24h_pct": 3.8007,
       "realized_apy_7d_pct": 3.8,
       "nav_history_ref": "susds_backing_history.json"
     },
@@ -353,10 +353,10 @@
       "market_price_source": "coingecko:susds",
       "premium_discount_is_measured": true,
       "theoretical_price_assumes_usds_par": false,
-      "nav_usds_per_share": 1.121471988036,
+      "nav_usds_per_share": 1.121476810471,
       "usds_peg_price": 0.99980732,
-      "theoretical_price": 1.1212559,
-      "premium_discount_pct": -0.112,
+      "theoretical_price": 1.12126072,
+      "premium_discount_pct": -0.1124,
       "source": "coingecko:susds + onchain_nav"
     },
     "history_ref": "susds_backing_history.json",
@@ -400,8 +400,8 @@
   },
   "peg": {
     "market_price": 1.12,
-    "nav": 1.1212559,
-    "premium_discount_pct": -0.112,
+    "nav": 1.12126072,
+    "premium_discount_pct": -0.1124,
     "source": "coingecko:susds + onchain_nav",
     "history_ref": "susds_backing_history.json",
     "history_field": "market_price",
@@ -409,7 +409,7 @@
     "volatility_score_source": "risk-feed@2026-12-29T01:45:02Z",
     "volatility_score_status": "ok",
     "volatility_score_generated_at": "2026-12-29T01:45:02Z",
-    "volatility_score_age_hours": 14.06
+    "volatility_score_age_hours": 15.07
   },
   "issuer": {
     "report_url": "https://tidresearch.com/reports/susds",
@@ -419,7 +419,7 @@
     "issuer_score_source": "risk-feed@2026-12-29T01:45:02Z",
     "issuer_score_status": "ok",
     "issuer_score_generated_at": "2026-12-29T01:45:02Z",
-    "issuer_score_age_hours": 14.06
+    "issuer_score_age_hours": 15.07
   },
   "coverage_by_chain": [
     {
@@ -432,7 +432,7 @@
         "NAV",
         "redeem_simulation"
       ],
-      "as_of": "2026-12-29T15:48:39Z"
+      "as_of": "2026-12-29T16:49:16Z"
     },
     {
       "chain": "base",
@@ -452,20 +452,20 @@
   ],
   "native_24h_diagnostic": {
     "status": "qualified_sparse_endpoint_24h",
-    "apr_decimal": "0.037297690254570284666318931928552002873761318591864527967636110384845",
-    "period_return_decimal": "0.000102185452752247355250188854598772610613044708470861720459277014753",
+    "apr_decimal": "0.03729768998990698292899153891016006249243452225001645632523676040641645",
+    "period_return_decimal": "0.000102171259603249760314235193536621875906786958020497895390174824264",
     "units": "USDS/share",
-    "elapsed_seconds": 86400.0,
+    "elapsed_seconds": 86388.0,
     "samples": 25,
     "max_source_gap_seconds": 3840.0,
     "continuous_coverage": false,
-    "warning": "Sparse endpoint return over 24.0000h: 25 samples; maximum source gap 1.0667h; not continuous coverage or forward yield.",
+    "warning": "Sparse endpoint return over 23.9967h: 25 samples; maximum source gap 1.0667h; not continuous coverage or forward yield.",
     "start": {
       "raw": {
         "asset_ref": "USDS",
         "decimals": 18,
         "method": "normal public raw quantity",
-        "raw": "1121358070009196197",
+        "raw": "1121362653243680282",
         "scope": "sUSDS contract-accrued convertToAssets(1e18)",
         "source_pointer": "/native_rate_raw",
         "source_refs": [
@@ -474,22 +474,22 @@
         "value_status": "observed"
       },
       "source": {
-        "age_seconds": "594.311156",
-        "block_hash": "0x1a1df128b1481296dc8ecad2da59fee6998ab553942a0b02d18e9f93f9eb2bfc",
-        "block_number": 26729860,
-        "block_time": "2026-12-28T15:57:11+00:00",
+        "age_seconds": "738.381659",
+        "block_hash": "0xfce6b3fe705e456b4327c4890a38b9dd37d8474ceaf57116f9b727740bd415df",
+        "block_number": 26730146,
+        "block_time": "2026-12-28T16:54:47+00:00",
         "data_classification": "public",
         "freshness_policy_seconds": 3600,
         "freshness_status": "within_policy",
         "id": "native",
-        "input_digest": "d3ce9619bd22287ee563716fecf20ba6522a6ef4d45b5c3baf2e7317162c0501",
+        "input_digest": "bd472edf4917adc7526b9e09ab64faaac9e91509e8e81fcb243c5b80423ebacc",
         "interface": "VaultTracker pinned ERC-4626 public accounting capture",
-        "local_imported_at": "2026-12-28T16:07:05.311156+00:00",
+        "local_imported_at": "2026-12-28T17:07:05.381659+00:00",
         "native_coherence_status": "native_pin",
         "observed_at": null,
         "owner": "VaultTracker",
         "producer_built_at": null,
-        "retrieved_at": "2026-12-28T16:07:05.304299+00:00",
+        "retrieved_at": "2026-12-28T17:07:05.376139+00:00",
         "schema_version": "yield-wrapper-native-capture/1",
         "upstream_updated_at": null,
         "warnings": []
@@ -500,7 +500,7 @@
         "asset_ref": "USDS",
         "decimals": 18,
         "method": "normal public raw quantity",
-        "raw": "1121472656491277473",
+        "raw": "1121477224278434231",
         "scope": "sUSDS contract-accrued convertToAssets(1e18)",
         "source_pointer": "/native_rate_raw",
         "source_refs": [
@@ -509,22 +509,22 @@
         "value_status": "observed"
       },
       "source": {
-        "age_seconds": "594.218481",
-        "block_hash": "0x210e71f9ec4750abadae897ba6610d8606ec642eb6d321cdb9e574b224dc5426",
-        "block_number": 26737009,
-        "block_time": "2026-12-29T15:57:11+00:00",
+        "age_seconds": "749.83572",
+        "block_hash": "0xa58454090e02345409ef49f29b94d1e80c7d9bf04a1da72a09862665dca241c9",
+        "block_number": 26737295,
+        "block_time": "2026-12-29T16:54:35+00:00",
         "data_classification": "public",
         "freshness_policy_seconds": 3600,
         "freshness_status": "within_policy",
         "id": "native",
-        "input_digest": "77758891eb55b7075c082cb9017435834efedabda22f67eb6039e343c42ec009",
+        "input_digest": "07fd7ab9777abc1de05d8b9692849dc6b3178eca5f4a0eac9985bbabdf07c13e",
         "interface": "VaultTracker pinned ERC-4626 public accounting capture",
-        "local_imported_at": "2026-12-29T16:07:05.218481+00:00",
+        "local_imported_at": "2026-12-29T17:07:04.835720+00:00",
         "native_coherence_status": "native_pin",
         "observed_at": null,
         "owner": "VaultTracker",
         "producer_built_at": null,
-        "retrieved_at": "2026-12-29T16:07:05.212951+00:00",
+        "retrieved_at": "2026-12-29T17:07:04.813405+00:00",
         "schema_version": "yield-wrapper-native-capture/1",
         "upstream_updated_at": null,
         "warnings": []
@@ -533,7 +533,6 @@
     "provenance": {
       "binding": "Enclosing vault-generation/1 artifact SHA256; no self-referential generation hash",
       "record_sha256s": [
-        "2d12ba6c3f83e26e7be7a31be4d26a26b587322e75e0db9d455248a068d5ae2b",
         "07296cdb671b212a30da45957228c0d181ad063f9724a3878e017f41861f315c",
         "3d287bde4f11c34f97d7a7766a503f3fc2f275483289af63db3b7e1ccd0440a2",
         "faa9921606add02d58a694e3bef979580b618e07fb339e6629932aaffe011d26",
@@ -557,16 +556,17 @@
         "444566130eb04f23083bbbd3db6ab33fea1789446871c893ad12b8241802472e",
         "5d1758736a8e25a009cbb4b81c37a8ad4281977079fc771cd8dfecba607baf12",
         "57efc0e540f8d55ee94071e82dc7e9bcf09eb379899c4790386012f2c3c3f7a1",
-        "51b6e366977c0f70383a79e24ca94ae61e6aea34900fae8b54d96b745d78411b"
+        "51b6e366977c0f70383a79e24ca94ae61e6aea34900fae8b54d96b745d78411b",
+        "ea031b552318c5128397a4e8afde2cf53592ad527bc0c064a793deef468b2f14"
       ]
     },
     "live_diagnostic_binding": true,
     "headline_adoption": false,
-    "transport_generation": "0bb34f6e701cca7468c38a37c0421d035021aa3a89800d7cd577b81ef106b935",
-    "transport_artifact_sha256": "358336820601cb6078044db2c2917429ffd5d4878913460c4a29a2f564dded8c",
+    "transport_generation": "02d3db700d710cf22d40194017fddbbac78ad6323178a72cb0c1ea4c5c8bfd71",
+    "transport_artifact_sha256": "37eff09cea4cb3fcd13632f8c82f3201e2c9e18fef7e1bcb6c3e346d00fec4ea",
     "producer_warning": "Endpoint return with measured observation gaps; continuous coverage and forward yield unqualified",
     "headline_status": "withheld_consumer_warning_display_unverified"
   },
-  "native_24h_warning": "Sparse endpoint return over 24.0000h: 25 samples; maximum source gap 1.0667h; not continuous coverage or forward yield.",
+  "native_24h_warning": "Sparse endpoint return over 23.9967h: 25 samples; maximum source gap 1.0667h; not continuous coverage or forward yield.",
   "native_24h_consumption_status": "diagnostic_only"
 }
